@@ -129,7 +129,8 @@ nav a:hover { color: #a17c3e; }
 
 .hero {
   position: relative;
-  min-height: 610px;
+  height: clamp(400px, 72vh, 760px);
+  height: clamp(400px, 72svh, 760px);
   padding: 0;
   overflow: hidden;
   background: #10243d;
@@ -560,7 +561,10 @@ footer {
 
   section { padding: 60px 0; }
 
-  .hero { min-height: 560px; }
+  .hero {
+    height: clamp(360px, 65vh, 560px);
+    height: clamp(360px, 65svh, 560px);
+  }
 
   .about-grid,
   .visa-grid,
