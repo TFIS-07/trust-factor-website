@@ -133,34 +133,42 @@ function validateInquiry(inquiry) {
     return "Invalid inquiry data.";
   }
 
-  const fields = ["fullName", "email", "phone", "service", "country", "message", "website"];
+  const fields = ["fullName", "location", "email", "phone", "service", "message", "website"];
   if (fields.some((field) => typeof inquiry[field] !== "string")) {
     return "Please provide all required inquiry fields.";
   }
 
   const fullName = inquiry.fullName.trim();
+  const location = inquiry.location.trim();
   const email = inquiry.email.trim();
   const phone = inquiry.phone.trim();
   const service = inquiry.service.trim();
-  const country = inquiry.country.trim();
   const message = inquiry.message.trim();
   const phoneDigits = phone.replace(/\D/g, "");
 
-  if (fullName.length < 2 || fullName.length > 100) return "Please enter a valid full name.";
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return "Please enter a valid email address.";
+  if (fullName.length < 2 || fullName.length > 100) return "Please enter a valid customer name.";
+  if (!location || location.length > 100) return "Please enter a valid location.";
+
+  if (!phone && !email) {
+    return "Please enter a phone number or provide your Gmail address.";
   }
-  if (
+  if (phone && (
     phone.length > 30 ||
     !/^\+?[0-9().\-\s]+$/.test(phone) ||
     phoneDigits.length < 7 ||
     phoneDigits.length > 15
-  ) {
+  )) {
     return "Please enter a valid phone number.";
   }
+  if (email && (
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  )) {
+    return "Please enter a valid Gmail address.";
+  }
+
   if (!ALLOWED_SERVICES.has(service)) return "Please select a valid service.";
-  if (!country || country.length > 100) return "Please enter a valid country of interest.";
-  if (!message || message.length > 5000) return "Please enter a message of 1 to 5000 characters.";
+  if (!message || message.length > 5000) return "Please enter a description of 1 to 5000 characters.";
 
   return "";
 }
