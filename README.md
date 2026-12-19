@@ -59,8 +59,7 @@ delivery result before it tells the browser that an inquiry succeeded.
    the edit to that same branch and merge the pull request when ready.
    GitHub Pages will publish the updated page from its configured branch.
 
-The form requires full name, email, phone, service, country of interest, and
-message. It validates these fields in the browser, Worker, and Apps Script;
+The form requires customer name, location, service, and description. It requires at least one valid phone number or Gmail address. It validates these fields in the browser, Worker, and Apps Script;
 the hidden `website` field is a honeypot. While sending, the submit button is
 disabled and displays a loading message. The browser only displays success
 after the Worker reads an Apps Script response with `success: true`.
@@ -80,7 +79,7 @@ details and confirm the success status and received email. Also check:
 
 - Empty required fields and malformed email/phone are rejected by the form.
 - The email includes name, email, phone, selected service, country, message,
-  and the server-generated submission date/time.
+  location, and the server-generated submission date/time.
 - A failed Worker/Apps Script request shows an error and does not clear the form.
 - The form cannot be submitted again while the first request is pending.
 
