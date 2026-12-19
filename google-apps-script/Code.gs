@@ -1,0 +1,135 @@
+const ALLOWED_SERVICES = [
+  "USA B1/B2 Visa Assistance",
+  "Immigration Documentation",
+  "New Passport Application",
+  "Passport Renewal",
+  "Domestic Flight Booking",
+  "International Flight Booking",
+  "Other Services"
+];
+
+function doPost(e) {
+  try {
+    if (!e || !e.postData || typeof e.postData.contents !== "string") {
+      return jsonResponse({ success: false, error: "Invalid request." });
+    }
+
+    const inquiry = JSON.parse(e.postData.contents);
+    const validationError = validateInquiry(inquiry);
+    if (validationError) {
+      return jsonResponse({ success: false, error: validationError });
+    }
+
+    if (inquiry.website.trim()) {
+      return jsonResponse({ success: false, error: "Unable to process this inquiry." });
+    }
+
+    const recipient = PropertiesService.getScriptProperties()
+      .getProperty("TFIS_INQUIRY_RECIPIENT");
+    if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+      console.error("TFIS_INQUIRY_RECIPIENT is missing or invalid.");
+      return jsonResponse({
+        success: false,
+        error: "The inquiry service is not configured. Please contact us by email."
+      });
+    }
+
+    const submittedAt = Utilities.formatDate(
+      new Date(),
+      Session.getScriptTimeZone(),
+      "yyyy-MM-dd HH:mm:ss z"
+    );
+    const body = [
+      "New website inquiry received",
+      "",
+      "Customer full name: " + inquiry.fullName.trim(),
+      "Email address: " + inquiry.email.trim(),
+      "Phone number: " + inquiry.phone.trim(),
+      "Immigration service selected: " + inquiry.service.trim(),
+      "Country of interest: " + inquiry.country.trim(),
+      "Customer message:",
+      inquiry.message.trim(),
+      "",
+      "Submission date and time: " + submittedAt
+    ].join("\n");
+
+    MailApp.sendEmail({
+      to: recipient,
+      subject: "New TFIS website inquiry",
+      body: body,
+      replyTo: inquiry.email.trim(),
+      name: "TFIS Website Inquiry"
+    });
+
+    return jsonResponse({ success: true, submissionDateTime: submittedAt });
+  } catch (error) {
+    console.error("Unable to process TFIS inquiry: " + error.message);
+    return jsonResponse({
+      success: false,
+      error: "The inquiry could not be delivered. Please try again."
+    });
+  }
+}
+
+function validateInquiry(inquiry) {
+  if (!inquiry || typeof inquiry !== "object" || Array.isArray(inquiry)) {
+    return "Invalid inquiry data.";
+  }
+
+  const requiredFields = [
+    "fullName",
+    "email",
+    "phone",
+    "service",
+    "country",
+    "message",
+    "website"
+  ];
+  for (const field of requiredFields) {
+    if (typeof inquiry[field] !== "string") {
+      return "Please provide all required inquiry fields.";
+    }
+  }
+
+  const fullName = inquiry.fullName.trim();
+  const email = inquiry.email.trim();
+  const phone = inquiry.phone.trim();
+  const service = inquiry.service.trim();
+  const country = inquiry.country.trim();
+  const message = inquiry.message.trim();
+
+  if (fullName.length < 2 || fullName.length > 100) {
+    return "Please enter a valid full name.";
+  }
+  if (
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
+    return "Please enter a valid email address.";
+  }
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (
+    phone.length > 30 ||
+    !/^\+?[0-9().\-\s]+$/.test(phone) ||
+    phoneDigits.length < 7 ||
+    phoneDigits.length > 15
+  ) {
+    return "Please enter a valid phone number.";
+  }
+  if (!ALLOWED_SERVICES.includes(service)) {
+    return "Please select a valid service.";
+  }
+  if (!country || country.length > 100) {
+    return "Please enter a valid country of interest.";
+  }
+  if (!message || message.length > 5000) {
+    return "Please enter a message of 1 to 5000 characters.";
+  }
+
+  return "";
+}
+
+function jsonResponse(data) {
+  return ContentService.createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}

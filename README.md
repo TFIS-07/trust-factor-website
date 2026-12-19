@@ -1,52 +1,98 @@
 # Trust Factor Immigration Services website
 
-## Inquiry email integration
+This is a static HTML website. The inquiry form sends validated submissions
+through a Cloudflare Worker to a Google Apps Script web app. Apps Script sends
+the notification email with `MailApp`; no Gmail credentials or Apps Script
+deployment URL are included in the website source.
 
-The site is static, so inquiry emails are sent by a Google Apps Script web app.
-The frontend posts the form data to the app with `fetch`. Because Apps Script
-does not provide a browser-readable CORS response, the page does not treat the
-opaque `no-cors` response as proof of delivery. It checks the server-side result
-through a JSONP status request and only shows success after `MailApp.sendEmail`
-has completed.
+## Inquiry delivery setup
 
-### Deploy the Google Apps Script
+The public contact email shown on the site,
+`trustfactorimmigrationservices@gmail.com`, is the suggested notification
+recipient. The recipient is configured in Apps Script properties and can be
+changed without editing the website.
 
-1. Sign in to the Google account that should send and receive inquiry emails and
-   open [script.google.com](https://script.google.com/).
-2. Create a new project and replace the contents of `Code.gs` with the
-   repository's `Code.gs` file.
-3. In **Project Settings**, set the time zone to **America/Chicago** so the
-   email's submission timestamp matches the business's local time.
-4. Choose **Deploy → New deployment**, select **Web app**, set **Execute as**
-   to your account, and set **Who has access** to **Anyone**. Deploy and
-   authorize the requested MailApp permission.
-5. Copy the deployed web app URL ending in `/exec`. In `index.html`, replace
-   `PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE` in `APPS_SCRIPT_URL` with
-   that URL. Commit/publish the updated page.
+### 1. Deploy the Google Apps Script
 
-The receiving address is set in `Code.gs` as
-`NOTIFICATION_EMAIL` (`trustfactorimmigrationservices@gmail.com`). No Gmail
-password, API key, or private credential is placed in the website.
+1. Create a project at [script.google.com](https://script.google.com/).
+2. Replace the editor contents with [`google-apps-script/Code.gs`](google-apps-script/Code.gs).
+3. In **Project Settings**, set the time zone used for inquiry timestamps.
+4. In **Project Settings → Script Properties**, add:
+   - Property: `TFIS_INQUIRY_RECIPIENT`
+   - Value: `trustfactorimmigrationservices@gmail.com` (or your preferred Gmail inbox)
+5. Select **Deploy → New deployment → Web app**:
+   - **Execute as:** Me
+   - **Who has access:** Anyone
+6. Deploy, authorize the requested `MailApp` permission, and copy the web app URL ending in `/exec`. Anyone can reach the endpoint, so keep its server-side validation in place and do not put the URL in the frontend.
 
-### Test the integration
+### 2. Deploy the Cloudflare Worker proxy (browser-only setup)
 
-1. Submit a test inquiry from the published site's Contact form using a real
-   reply-to email address. A success message appears only after the Apps Script
-   confirms that it sent the notification.
-2. Check the recipient Gmail inbox (and Spam) for the inquiry. Verify the name,
-   email, phone, selected service, country, message, and timestamp.
-3. Try submitting with a required field empty; browser validation should stop
-   the submission. While a request is processing, the button is disabled and
-   displays a spinner to prevent duplicate clicks.
-4. To check the honeypot, use browser developer tools to set the hidden
-   `website` field to a value before submitting. The request should fail
-   generically and no email should be sent.
-5. If delivery fails, check **Apps Script → Executions** for the server-side
-   error. Confirm the deployment is accessible to **Anyone**, the site uses the
-   current `/exec` URL, and the script has MailApp authorization.
+The site is static and cannot safely proxy requests itself. The free Worker
+provides a same-origin-allowlisted CORS endpoint and checks Apps Script's JSON
+delivery result before it tells the browser that an inquiry succeeded.
 
-The web app is publicly callable so the static website can submit inquiries.
-The backend validates field formats and lengths, restricts the service to the
-form's options, uses a honeypot, and de-duplicates requests using a random
-per-submission ID. Do not collect passport numbers, Social Security numbers,
-financial details, or other sensitive identity information in this form.
+1. Sign in to the [Cloudflare dashboard](https://dash.cloudflare.com/). Open
+   **Workers & Pages → Create application → Create Worker**, give it a name
+   (for example `tfis-inquiry-proxy`), and deploy the starter Worker.
+2. Open that Worker and select **Edit code**. Replace the starter code with the
+   entire contents of [`worker/src/index.js`](worker/src/index.js), then save
+   and deploy. This source file is available in the repository after its
+   integration changes are published.
+3. In the Worker, open **Settings → Variables and Secrets** and add:
+   - A text variable named `ALLOWED_ORIGIN`, set to your website's exact
+     origin (scheme + domain only, no path or trailing slash). For a GitHub
+     Pages site at `https://OWNER.github.io/trust-factor-website/`, use
+     `https://OWNER.github.io`. Use the custom domain origin if applicable.
+   - A secret named `GAS_WEB_APP_URL`, with the Apps Script `/exec` URL as its
+     value. Keep this secret private; do not put it in website code.
+4. Save the settings and deploy the Worker again if Cloudflare prompts you.
+   Copy its URL, which looks like
+   `https://tfis-inquiry-proxy.ACCOUNT.workers.dev`.
+
+### 3. Connect and publish the website using GitHub in your browser
+
+1. In GitHub, open `index.html` and click the pencil icon to edit it.
+2. Find `INQUIRY_API_URL` and replace
+   `https://YOUR-WORKER.workers.dev/inquiry` with your deployed Worker URL
+   followed by `/inquiry`.
+3. Commit the change. If the integration is on a pull request branch, commit
+   the edit to that same branch and merge the pull request when ready.
+   GitHub Pages will publish the updated page from its configured branch.
+
+The form requires full name, email, phone, service, country of interest, and
+message. It validates these fields in the browser, Worker, and Apps Script;
+the hidden `website` field is a honeypot. While sending, the submit button is
+disabled and displays a loading message. The browser only displays success
+after the Worker reads an Apps Script response with `success: true`.
+
+## Testing
+
+If you have Node.js, run the Worker unit tests locally (no package installation
+is needed):
+
+```sh
+cd worker
+npm test
+```
+
+After both services are deployed, submit the inquiry form with test contact
+details and confirm the success status and received email. Also check:
+
+- Empty required fields and malformed email/phone are rejected by the form.
+- The email includes name, email, phone, selected service, country, message,
+  and the server-generated submission date/time.
+- A failed Worker/Apps Script request shows an error and does not clear the form.
+- The form cannot be submitted again while the first request is pending.
+
+You can check the deployed Worker without the browser using `curl`, replacing
+the URL and `Origin` with your deployed values:
+
+```sh
+curl -i 'https://YOUR-WORKER.workers.dev/inquiry' \
+  -H 'Origin: https://YOUR-WEBSITE-DOMAIN.example' \
+  -H 'Content-Type: application/json' \
+  --data '{"fullName":"Test Customer","email":"test@example.com","phone":"+1 202 555 0100","service":"USA B1/B2 Visa Assistance","country":"United States","message":"Integration test","website":""}'
+```
+
+The response must contain `{"success":true,...}` for delivery to be considered
+successful; a non-2xx response or `success: false` is a failure.
