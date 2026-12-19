@@ -590,6 +590,16 @@ section { padding: 85px 0; }
   gap: 12px;
 }
 
+.form-box .phone-fields {
+  display: grid;
+  grid-template-columns: minmax(115px, .85fr) minmax(0, 1.5fr);
+  gap: 10px;
+}
+
+.form-box .phone-fields .field-label {
+  font-size: 11px;
+}
+
 .field-error {
   min-height: 16px;
   color: #a12622;
@@ -750,6 +760,11 @@ footer {
   .form-box .contact-grid-fields {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+
+  .form-box .phone-fields {
+    grid-template-columns: minmax(105px, .85fr) minmax(0, 1.5fr);
+    gap: 8px;
   }
 
   section { padding: 60px 0; }
@@ -1251,8 +1266,8 @@ footer {
         <form id="contactForm" novalidate>
 
           <div class="field">
-            <label class="field-label" for="name">Customer Name <span class="required-marker">*</span></label>
-            <input type="text" id="name" name="name" placeholder="Enter your full name" minlength="2" maxlength="100">
+            <label class="field-label" for="name">Name <span class="required-marker">*</span></label>
+            <input type="text" id="name" name="name" placeholder="Enter your name" minlength="2" maxlength="100">
             <div class="field-error" id="nameError"></div>
           </div>
 
@@ -1262,18 +1277,109 @@ footer {
             <div class="field-error" id="locationError"></div>
           </div>
 
-          <div class="contact-grid-fields">
-            <div class="field">
-              <label class="field-label" for="phone">Phone Number</label>
-              <input type="tel" id="phone" name="phone" placeholder="Enter phone number" maxlength="30">
-              <div class="field-error" id="phoneError"></div>
+          <div class="field">
+            <div class="field-label">Phone Number <span class="required-marker">*</span></div>
+            <div class="phone-fields">
+              <div>
+                <label class="field-label" for="countryCode">Country Code</label>
+                <select id="countryCode" name="countryCode" aria-label="Country calling code">
+                  <option value="">Select code</option>
+                  <option value="+1">+1 (USA/Canada)</option>
+                  <option value="+44">+44 (UK)</option>
+                  <option value="+65">+65 (Singapore)</option>
+                  <option value="+91">+91 (India)</option>
+                  <option value="+61">+61 (Australia)</option>
+                  <option value="+971">+971 (UAE)</option>
+                  <option value="+93">+93 (Afghanistan)</option>
+                  <option value="+355">+355 (Albania)</option>
+                  <option value="+213">+213 (Algeria)</option>
+                  <option value="+376">+376 (Andorra)</option>
+                  <option value="+244">+244 (Angola)</option>
+                  <option value="+54">+54 (Argentina)</option>
+                  <option value="+374">+374 (Armenia)</option>
+                  <option value="+43">+43 (Austria)</option>
+                  <option value="+994">+994 (Azerbaijan)</option>
+                  <option value="+973">+973 (Bahrain)</option>
+                  <option value="+880">+880 (Bangladesh)</option>
+                  <option value="+32">+32 (Belgium)</option>
+                  <option value="+55">+55 (Brazil)</option>
+                  <option value="+855">+855 (Cambodia)</option>
+                  <option value="+237">+237 (Cameroon)</option>
+                  <option value="+56">+56 (Chile)</option>
+                  <option value="+86">+86 (China)</option>
+                  <option value="+57">+57 (Colombia)</option>
+                  <option value="+506">+506 (Costa Rica)</option>
+                  <option value="+385">+385 (Croatia)</option>
+                  <option value="+357">+357 (Cyprus)</option>
+                  <option value="+420">+420 (Czechia)</option>
+                  <option value="+45">+45 (Denmark)</option>
+                  <option value="+20">+20 (Egypt)</option>
+                  <option value="+372">+372 (Estonia)</option>
+                  <option value="+251">+251 (Ethiopia)</option>
+                  <option value="+358">+358 (Finland)</option>
+                  <option value="+33">+33 (France)</option>
+                  <option value="+995">+995 (Georgia)</option>
+                  <option value="+49">+49 (Germany)</option>
+                  <option value="+233">+233 (Ghana)</option>
+                  <option value="+30">+30 (Greece)</option>
+                  <option value="+852">+852 (Hong Kong)</option>
+                  <option value="+36">+36 (Hungary)</option>
+                  <option value="+354">+354 (Iceland)</option>
+                  <option value="+62">+62 (Indonesia)</option>
+                  <option value="+98">+98 (Iran)</option>
+                  <option value="+964">+964 (Iraq)</option>
+                  <option value="+353">+353 (Ireland)</option>
+                  <option value="+972">+972 (Israel)</option>
+                  <option value="+39">+39 (Italy)</option>
+                  <option value="+81">+81 (Japan)</option>
+                  <option value="+962">+962 (Jordan)</option>
+                  <option value="+254">+254 (Kenya)</option>
+                  <option value="+965">+965 (Kuwait)</option>
+                  <option value="+961">+961 (Lebanon)</option>
+                  <option value="+60">+60 (Malaysia)</option>
+                  <option value="+960">+960 (Maldives)</option>
+                  <option value="+52">+52 (Mexico)</option>
+                  <option value="+212">+212 (Morocco)</option>
+                  <option value="+977">+977 (Nepal)</option>
+                  <option value="+31">+31 (Netherlands)</option>
+                  <option value="+64">+64 (New Zealand)</option>
+                  <option value="+234">+234 (Nigeria)</option>
+                  <option value="+47">+47 (Norway)</option>
+                  <option value="+968">+968 (Oman)</option>
+                  <option value="+92">+92 (Pakistan)</option>
+                  <option value="+63">+63 (Philippines)</option>
+                  <option value="+48">+48 (Poland)</option>
+                  <option value="+351">+351 (Portugal)</option>
+                  <option value="+974">+974 (Qatar)</option>
+                  <option value="+40">+40 (Romania)</option>
+                  <option value="+7">+7 (Russia/Kazakhstan)</option>
+                  <option value="+966">+966 (Saudi Arabia)</option>
+                  <option value="+27">+27 (South Africa)</option>
+                  <option value="+82">+82 (South Korea)</option>
+                  <option value="+34">+34 (Spain)</option>
+                  <option value="+94">+94 (Sri Lanka)</option>
+                  <option value="+46">+46 (Sweden)</option>
+                  <option value="+41">+41 (Switzerland)</option>
+                  <option value="+886">+886 (Taiwan)</option>
+                  <option value="+66">+66 (Thailand)</option>
+                  <option value="+90">+90 (Turkey)</option>
+                  <option value="+380">+380 (Ukraine)</option>
+                  <option value="+84">+84 (Vietnam)</option>
+                  <option value="+263">+263 (Zimbabwe)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phoneNumber" placeholder="Enter your phone number" inputmode="numeric" autocomplete="tel-national" maxlength="15">
+              </div>
             </div>
+            <div class="field-error" id="phoneError"></div>
+          </div>
 
-            <div class="field">
-              <label class="field-label" for="email">Gmail Address</label>
-              <input type="email" id="email" name="email" placeholder="Enter your Gmail address" maxlength="254">
-              <div class="field-error" id="emailError"></div>
-            </div>
+          <div class="field">
+            <label class="field-label" for="email">Gmail Address <span class="required-marker">*</span></label>
+            <input type="email" id="email" name="email" placeholder="Enter your Gmail address" maxlength="254">
+            <div class="field-error" id="emailError"></div>
           </div>
 
           <label class="form-honeypot" aria-hidden="true">
@@ -1383,10 +1489,12 @@ let isSubmittingInquiry = false;
 
 const nameInput = document.getElementById("name");
 const locationInput = document.getElementById("location");
+const countryCodeInput = document.getElementById("countryCode");
 const phoneInput = document.getElementById("phone");
 const emailInput = document.getElementById("email");
 const serviceInput = document.getElementById("service");
 const messageInput = document.getElementById("message");
+let hasAttemptedSubmit = false;
 
 function setFieldError(field, message) {
   const input = field === "email" ? emailInput : field === "phone" ? phoneInput :
@@ -1396,6 +1504,10 @@ function setFieldError(field, message) {
   error.textContent = message;
   input.classList.toggle("is-invalid", Boolean(message));
   input.setAttribute("aria-invalid", message ? "true" : "false");
+  if (field === "phone") {
+    countryCodeInput.classList.toggle("is-invalid", Boolean(message));
+    countryCodeInput.setAttribute("aria-invalid", message ? "true" : "false");
+  }
 }
 
 function clearFieldError(field) {
@@ -1409,7 +1521,7 @@ function setInquiryStatus(message, state) {
 
 function validateName() {
   const value = nameInput.value.trim();
-  setFieldError("name", value.length < 2 ? "Please enter your customer name." : "");
+  setFieldError("name", value.length < 2 ? "Please enter your name." : "");
   return value.length >= 2;
 }
 
@@ -1432,34 +1544,34 @@ function validateMessage() {
 }
 
 function validateContactMethods() {
+  const countryCode = countryCodeInput.value;
   const phone = phoneInput.value.trim();
   const email = emailInput.value.trim();
   const phoneDigits = phone.replace(/\D/g, "");
-  let valid = true;
+  const combinedDigits = countryCode.replace(/\D/g, "") + phoneDigits;
+  const phoneValid = Boolean(countryCode) &&
+    /^\d+$/.test(phone) &&
+    phoneDigits.length >= 4 &&
+    combinedDigits.length >= 7 &&
+    combinedDigits.length <= 15;
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
 
   if (!phone && !email) {
-    setFieldError("phone", "Please enter a phone number or provide your Gmail address.");
-    setFieldError("email", "Please enter a Gmail address or provide your phone number.");
+    setFieldError("phone", "Please enter a valid phone number or provide your Gmail address.");
+    setFieldError("email", "Please enter a valid Gmail address or provide your phone number.");
     return false;
   }
 
-  if (phone) {
-    const phoneValid = /^\+?[0-9().\-\s]{7,30}$/.test(phone) && phoneDigits.length >= 7 && phoneDigits.length <= 15;
-    setFieldError("phone", phoneValid ? "" : "Please enter a valid phone number.");
-    valid = phoneValid && valid;
-  } else {
-    clearFieldError("phone");
-  }
+  setFieldError("phone", (phone && !phoneValid) || (!phone && !emailValid)
+    ? "Please enter a valid phone number or provide your Gmail address."
+    : "");
+  setFieldError("email", (email && !emailValid) || (phone && !phoneValid && !email)
+    ? "Please enter a valid Gmail address or provide your phone number."
+    : "");
 
-  if (email) {
-    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
-    setFieldError("email", emailValid ? "" : "Please enter a valid Gmail address.");
-    valid = emailValid && valid;
-  } else {
-    clearFieldError("email");
-  }
-
-  return valid;
+  return (phoneValid || emailValid) &&
+    (!phone || phoneValid) &&
+    (!email || emailValid);
 }
 
 function validateInquiry() {
@@ -1472,19 +1584,27 @@ function validateInquiry() {
 }
 
 [nameInput, locationInput, serviceInput, messageInput].forEach((input) => {
-  const field = input.id;
-  input.addEventListener("input", () => clearFieldError(field));
-  input.addEventListener("change", () => clearFieldError(field));
+  const validators = {
+    name: validateName,
+    location: validateLocation,
+    service: validateService,
+    message: validateMessage
+  };
+  const validate = validators[input.id];
+  input.addEventListener("input", () => {
+    if (hasAttemptedSubmit) validate();
+  });
+  input.addEventListener("change", () => {
+    if (hasAttemptedSubmit) validate();
+  });
 });
 
-[phoneInput, emailInput].forEach((input) => {
+[countryCodeInput, phoneInput, emailInput].forEach((input) => {
   input.addEventListener("input", () => {
-    const phone = phoneInput.value.trim();
-    const email = emailInput.value.trim();
-    if (phone || email) {
-      clearFieldError("phone");
-      clearFieldError("email");
-    }
+    if (hasAttemptedSubmit) validateContactMethods();
+  });
+  input.addEventListener("change", () => {
+    if (hasAttemptedSubmit) validateContactMethods();
   });
 });
 
@@ -1492,6 +1612,7 @@ contactForm.addEventListener("submit", async function(event) {
   event.preventDefault();
 
   if (isSubmittingInquiry) return;
+  hasAttemptedSubmit = true;
   if (!validateInquiry()) {
     setInquiryStatus("Please correct the highlighted fields.", "error");
     const firstInvalid = contactForm.querySelector(".is-invalid");
@@ -1505,11 +1626,15 @@ contactForm.addEventListener("submit", async function(event) {
   }
 
   const formData = new FormData(contactForm);
+  const phoneNumber = String(formData.get("phoneNumber") || "").trim();
+  const phoneCountryCode = String(formData.get("countryCode") || "");
   const inquiry = {
     fullName: String(formData.get("name") || "").trim(),
     location: String(formData.get("location") || "").trim(),
     email: String(formData.get("email") || "").trim(),
-    phone: String(formData.get("phone") || "").trim(),
+    phone: phoneNumber && phoneCountryCode
+      ? phoneCountryCode + " " + phoneNumber
+      : "",
     service: String(formData.get("service") || "").trim(),
     message: String(formData.get("message") || "").trim(),
     website: String(formData.get("website") || "").trim()
@@ -1540,6 +1665,7 @@ contactForm.addEventListener("submit", async function(event) {
     }
 
     contactForm.reset();
+    hasAttemptedSubmit = false;
     ["name", "location", "phone", "email", "service", "message"].forEach(clearFieldError);
     setInquiryStatus("Thank you. Your inquiry was sent successfully.", "success");
   } catch (error) {
