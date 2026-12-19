@@ -155,6 +155,89 @@ nav a:hover { color: #a17c3e; }
   opacity: 1;
 }
 
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(8,25,45,.88), rgba(13,36,62,.42));
+  opacity: 0;
+  transition: opacity .6s ease;
+  pointer-events: none;
+}
+
+.hero.has-slide-copy::after { opacity: 1; }
+
+.hero-content {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: max(7%, calc((100% - 1200px) / 2));
+  width: min(86%, 760px);
+  transform: translateY(-50%);
+  color: white;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s ease, visibility .6s ease;
+}
+
+.hero.has-slide-copy .hero-content {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hero-content .eyebrow {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+
+.hero-content h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 1.15;
+  margin-bottom: 25px;
+}
+
+.hero-content h1 span { color: var(--gold); }
+
+.hero-content p {
+  color: #e2e8f0;
+  font-size: 17px;
+  max-width: 650px;
+  margin-bottom: 32px;
+}
+
+.hero-content .btn {
+  display: inline-block;
+  padding: 14px 25px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 10px 10px 0;
+  transition: .2s;
+}
+
+.hero-content .btn-gold {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+.hero-content .btn-gold:hover { background: white; }
+
+.hero-content .btn-outline {
+  color: white;
+  border: 1px solid white;
+}
+
+.hero-content .btn-outline:hover {
+  background: white;
+  color: var(--navy);
+}
+
 /* COMMON SECTION */
 
 section { padding: 85px 0; }
@@ -622,6 +705,19 @@ footer {
     <img class="hero-slide is-active" src="backgound.jpeg" alt="" aria-hidden="true">
     <img class="hero-slide" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&amp;fit=crop&amp;w=2000&amp;q=85" alt="" aria-hidden="true">
     <img class="hero-slide" src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&amp;fit=crop&amp;w=2000&amp;q=85" alt="" aria-hidden="true">
+  </div>
+
+  <div class="hero-content" aria-hidden="true">
+    <div class="eyebrow">TRUST • GUIDANCE • TRAVEL</div>
+    <h1>Your Journey.<br><span>Our Commitment.</span></h1>
+    <p>
+      Your trusted destination for USA B1/B2 visa
+      application assistance, immigration documentation,
+      passport services and domestic and international
+      flight bookings.
+    </p>
+    <a href="#services" class="btn btn-gold">Explore Our Services</a>
+    <a href="#contact" class="btn btn-outline">Speak With Our Team</a>
   </div>
 </section>
 
@@ -1135,6 +1231,8 @@ footer {
 const WHATSAPP_NUMBER = "REPLACE_WITH_WHATSAPP_NUMBER";
 
 const heroSlides = document.querySelectorAll(".hero-slide");
+const heroSection = document.querySelector(".hero");
+const heroCopy = document.querySelector(".hero-content");
 if (
   heroSlides.length > 1 &&
   !window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -1144,6 +1242,9 @@ if (
     heroSlides[activeHeroSlide].classList.remove("is-active");
     activeHeroSlide = (activeHeroSlide + 1) % heroSlides.length;
     heroSlides[activeHeroSlide].classList.add("is-active");
+    const showCopy = activeHeroSlide === 1;
+    heroSection.classList.toggle("has-slide-copy", showCopy);
+    heroCopy.setAttribute("aria-hidden", String(!showCopy));
   }, 5000);
 }
 
