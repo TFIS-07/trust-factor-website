@@ -576,6 +576,46 @@ section { padding: 85px 0; }
   font-weight: 700;
 }
 
+.submit-btn:disabled {
+  cursor: wait;
+  opacity: .75;
+}
+
+.submit-btn.is-loading::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 9px;
+  border: 2px solid rgba(255,255,255,.45);
+  border-top-color: white;
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: inquiry-spinner .7s linear infinite;
+}
+
+@keyframes inquiry-spinner {
+  to { transform: rotate(360deg); }
+}
+
+.inquiry-status {
+  display: none;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.inquiry-status.is-visible { display: block; }
+.inquiry-status.is-success { color: #176b3a; }
+.inquiry-status.is-error { color: #a12622; }
+
+.form-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .form-note {
   color: var(--muted);
   font-size: 11px;
@@ -1157,8 +1197,7 @@ footer {
 
         <h3>Send Us an Inquiry</h3>
 
-        <form id="contactForm" action="https://formsubmit.co/trustfactorimmigrationservices@gmail.com" method="POST">
-          <input type="hidden" name="_subject" value="New TFIS website inquiry">
+        <form id="contactForm">
 
           <input
             type="text"
@@ -1180,6 +1219,11 @@ footer {
             placeholder="Phone Number"
           >
 
+          <label class="form-honeypot" aria-hidden="true">
+            Leave this field empty
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+          </label>
+
           <select id="service" name="service" required>
             <option value="">Select Your Service</option>
             <option>USA B1/B2 Visa Assistance</option>
@@ -1190,6 +1234,15 @@ footer {
             <option>International Flight Booking</option>
             <option>Other Services</option>
           </select>
+
+          <input
+            type="text"
+            id="country"
+            name="country"
+            placeholder="Country of Interest"
+            maxlength="100"
+            required
+          >
 
           <textarea
             id="message" name="message"
@@ -1206,6 +1259,8 @@ footer {
             Social Security numbers, financial details
             or other sensitive identity information.
           </p>
+
+          <p id="inquiryStatus" class="inquiry-status" role="status" aria-live="polite"></p>
 
         </form>
 
@@ -1266,7 +1321,140 @@ footer {
   aria-label="Contact us on WhatsApp"
 >◉</a>
 
+<script>
+const APPS_SCRIPT_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+const contactForm = document.getElementById("contactForm");
+const submitButton = contactForm.querySelector(".submit-btn");
+const inquiryStatus = document.getElementById("inquiryStatus");
+const originalSubmitLabel = submitButton.textContent.trim();
+const STATUS_TIMEOUT_MS = 60000;
 
+function setInquiryStatus(message, state) {
+  inquiryStatus.textContent = message;
+  inquiryStatus.className = "inquiry-status is-visible is-" + state;
+}
+
+function createRequestId() {
+  if (!window.crypto || !window.crypto.getRandomValues) {
+    throw new Error("Secure random IDs are not supported by this browser.");
+  }
+
+  const bytes = new Uint8Array(16);
+  window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, function(byte) {
+    return byte.toString(16).padStart(2, "0");
+  }).join("");
+}
+
+function getInquiryStatus(requestId) {
+  return new Promise(function(resolve, reject) {
+    const callbackName = "__tfisInquiryStatus_" + requestId;
+    const script = document.createElement("script");
+    let settled = false;
+
+    function finish(error, result) {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      script.remove();
+      delete window[callbackName];
+      if (error) reject(error);
+      else resolve(result);
+    }
+
+    const timeout = window.setTimeout(function() {
+      finish(new Error("Could not verify inquiry processing."));
+    }, 10000);
+
+    window[callbackName] = function(result) {
+      finish(null, result);
+    };
+    script.onerror = function() {
+      finish(new Error("Could not check inquiry processing."));
+    };
+    script.src =
+      APPS_SCRIPT_URL +
+      "?requestId=" + encodeURIComponent(requestId) +
+      "&callback=" + encodeURIComponent(callbackName) +
+      "&_=" + Date.now();
+    document.head.appendChild(script);
+  });
+}
+
+async function waitForInquiryResult(requestId) {
+  const deadline = Date.now() + STATUS_TIMEOUT_MS;
+
+  while (Date.now() < deadline) {
+    const result = await getInquiryStatus(requestId);
+    if (!result || result.requestId !== requestId) {
+      throw new Error("The inquiry status response was invalid.");
+    }
+    if (result.status === "success") return;
+    if (result.status === "error") {
+      throw new Error("The inquiry could not be processed.");
+    }
+    await new Promise(function(resolve) {
+      window.setTimeout(resolve, 1200);
+    });
+  }
+
+  throw new Error("The inquiry was sent, but delivery could not be confirmed. Please contact us before submitting it again.");
+}
+
+contactForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!contactForm.reportValidity()) return;
+  if (APPS_SCRIPT_URL.indexOf("PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE") !== -1) {
+    setInquiryStatus("Online inquiry submission is not configured yet. Please contact us by phone or email.", "error");
+    return;
+  }
+
+  inquiryStatus.textContent = "";
+  inquiryStatus.className = "inquiry-status";
+  submitButton.disabled = true;
+  submitButton.classList.add("is-loading");
+  submitButton.textContent = "Sending...";
+  submitButton.setAttribute("aria-busy", "true");
+
+  try {
+    const requestId = createRequestId();
+    const inquiry = {
+      requestId: requestId,
+      name: document.getElementById("name").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      service: document.getElementById("service").value,
+      country: document.getElementById("country").value.trim(),
+      message: document.getElementById("message").value.trim(),
+      website: document.getElementById("website").value.trim()
+    };
+
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify(inquiry)
+    });
+
+    await waitForInquiryResult(requestId);
+    contactForm.reset();
+    setInquiryStatus("Thank you. Your inquiry was sent successfully.", "success");
+  } catch (error) {
+    setInquiryStatus(
+      error.message === "The inquiry was sent, but delivery could not be confirmed. Please contact us before submitting it again."
+        ? error.message
+        : "We couldn't send your inquiry. Please try again or contact us by phone or email.",
+      "error"
+    );
+  } finally {
+    submitButton.disabled = false;
+    submitButton.classList.remove("is-loading");
+    submitButton.textContent = originalSubmitLabel;
+    submitButton.removeAttribute("aria-busy");
+  }
+});
+</script>
 
 </body>
 </html>
