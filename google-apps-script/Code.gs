@@ -47,6 +47,11 @@ function doPost(e) {
       "Phone number: " + (inquiry.phone.trim() || "Not provided"),
       "Immigration service selected: " + inquiry.service.trim(),
       "Location: " + inquiry.location.trim(),
+      "Google Place ID: " + inquiry.placeId.trim(),
+      "Country: " + (inquiry.locationCountry.trim() || "Not provided"),
+      "City / locality: " + (inquiry.locationCity.trim() || "Not provided"),
+      "State / region: " + (inquiry.locationState.trim() || "Not provided"),
+      "Postal code: " + (inquiry.locationPostalCode.trim() || "Not provided"),
       "Customer message:",
       inquiry.message.trim(),
       "",
@@ -82,6 +87,11 @@ function validateInquiry(inquiry) {
   const requiredFields = [
     "fullName",
     "location",
+    "placeId",
+    "locationCountry",
+    "locationCity",
+    "locationState",
+    "locationPostalCode",
     "email",
     "phone",
     "service",
@@ -96,6 +106,7 @@ function validateInquiry(inquiry) {
 
   const fullName = inquiry.fullName.trim();
   const location = inquiry.location.trim();
+  const placeId = inquiry.placeId.trim();
   const email = inquiry.email.trim();
   const phone = inquiry.phone.trim();
   const service = inquiry.service.trim();
@@ -104,8 +115,16 @@ function validateInquiry(inquiry) {
   if (fullName.length < 2 || fullName.length > 100) {
     return "Please enter a valid customer name.";
   }
-  if (!location || location.length > 100) {
-    return "Please enter a valid location.";
+  if (!location || location.length > 300 || !placeId || placeId.length > 300) {
+    return "Please select a valid location from the Google Maps suggestions.";
+  }
+  if (
+    inquiry.locationCountry.length > 100 ||
+    inquiry.locationCity.length > 100 ||
+    inquiry.locationState.length > 100 ||
+    inquiry.locationPostalCode.length > 30
+  ) {
+    return "Please select a valid location from the Google Maps suggestions.";
   }
   if (!phone && !email) {
     return "Please enter a phone number or provide your Gmail address.";
