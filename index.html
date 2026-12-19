@@ -1,267 +1,793 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Trust Factor Immigration Services offers visa assistance, passport services, immigration documentation support and flight bookings.">
-    <title>Trust Factor Immigration Services</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<title>Trust Factor Immigration Services | Visa & Travel Assistance</title>
 
-        body {
-            font-family: Arial, sans-serif;
-            color: #263449;
-            line-height: 1.6;
-        }
+<meta name="description" content="Trust Factor Immigration Services provides visa application assistance, immigration documentation support, passport assistance and flight ticket booking.">
 
-        header {
-            background: #10243d;
-            color: white;
-            padding: 20px 7%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
+<meta name="theme-color" content="#10243d">
 
-        .logo {
-            font-size: 22px;
-            font-weight: bold;
-            color: #e8c783;
-        }
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin: 0 10px;
-        }
+:root {
+    --navy: #10243d;
+    --navy-light: #1c3c5e;
+    --gold: #d9b978;
+    --cream: #faf8f3;
+    --text: #344054;
+    --muted: #667085;
+}
 
-        .hero {
-            background: linear-gradient(120deg, #10243d, #315577);
-            color: white;
-            text-align: center;
-            padding: 90px 20px;
-        }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        .hero h1 {
-            font-size: 42px;
-            margin-bottom: 20px;
-        }
+html {
+    scroll-behavior: smooth;
+}
 
-        .hero p {
-            max-width: 650px;
-            margin: 0 auto 25px;
-        }
+body {
+    font-family: 'DM Sans', Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.7;
+}
 
-        .btn {
-            display: inline-block;
-            background: #e8c783;
-            color: #10243d;
-            padding: 13px 25px;
-            text-decoration: none;
-            border-radius: 5px;
-            font-weight: bold;
-        }
+a {
+    text-decoration: none;
+}
 
-        section {
-            padding: 65px 8%;
-        }
+header {
+    background: white;
+    padding: 16px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 15px rgba(0,0,0,.06);
+}
 
-        .section-title {
-            text-align: center;
-            font-size: 30px;
-            color: #10243d;
-            margin-bottom: 20px;
-        }
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
 
-        .intro {
-            text-align: center;
-            max-width: 750px;
-            margin: auto;
-            color: #667085;
-        }
+.brand-icon {
+    background: var(--navy);
+    color: var(--gold);
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    font-size: 23px;
+    font-weight: bold;
+}
 
-        .services {
-            background: #f5f7fa;
-        }
+.brand-name {
+    color: var(--navy);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+}
 
-        .service-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 22px;
-            margin-top: 35px;
-        }
+.brand-name small {
+    display: block;
+    color: #9b7c43;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 600;
+}
 
-        .service-card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            border: 1px solid #e1e5eb;
-        }
+nav {
+    display: flex;
+    gap: 25px;
+    align-items: center;
+}
 
-        .service-card h3 {
-            color: #173c61;
-            margin-bottom: 12px;
-        }
+nav a {
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+}
 
-        .about {
-            text-align: center;
-        }
+nav a:hover {
+    color: #ae8742;
+}
 
-        .contact {
-            background: #10243d;
-            color: white;
-            text-align: center;
-        }
+.nav-button {
+    background: var(--navy);
+    color: white;
+    padding: 11px 18px;
+    border-radius: 5px;
+}
 
-        .contact h2 {
-            color: #e8c783;
-            margin-bottom: 15px;
-        }
+.hero {
+    background:
+      linear-gradient(90deg, rgba(9,25,44,.96), rgba(16,36,61,.80)),
+      url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1800&q=85');
+    background-position: center;
+    background-size: cover;
+    color: white;
+    padding: 115px 8%;
+    min-height: 540px;
+    display: flex;
+    align-items: center;
+}
 
-        .contact a {
-            color: #e8c783;
-        }
+.hero-content {
+    max-width: 760px;
+}
 
-        footer {
-            background: #09182a;
-            color: white;
-            text-align: center;
-            padding: 22px;
-        }
+.eyebrow {
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
 
-        @media(max-width: 650px) {
-            header {
-                justify-content: center;
-                gap: 15px;
-            }
+.hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 6vw, 65px);
+    line-height: 1.15;
+    margin-bottom: 23px;
+}
 
-            .hero h1 {
-                font-size: 32px;
-            }
+.hero p {
+    color: #e0e6ee;
+    font-size: 17px;
+    max-width: 620px;
+    margin-bottom: 32px;
+}
 
-            nav {
-                text-align: center;
-            }
-        }
-    </style>
+.button {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    padding: 14px 25px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin-right: 10px;
+}
+
+.button-outline {
+    border: 1px solid white;
+    color: white;
+    padding: 13px 24px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+section {
+    padding: 85px 8%;
+}
+
+.section-label {
+    color: #ad8849;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.section-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--navy);
+    font-size: clamp(30px, 4vw, 42px);
+    text-align: center;
+    margin: 10px 0 18px;
+}
+
+.section-intro {
+    color: var(--muted);
+    max-width: 720px;
+    margin: auto;
+    text-align: center;
+}
+
+.about {
+    background: white;
+}
+
+.about-content {
+    max-width: 850px;
+    margin: 35px auto 0;
+    text-align: center;
+}
+
+.about-content p {
+    margin-bottom: 15px;
+}
+
+.services {
+    background: var(--cream);
+}
+
+.service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 23px;
+    margin-top: 45px;
+}
+
+.service-card {
+    background: white;
+    padding: 30px;
+    border: 1px solid #eee9df;
+    border-radius: 9px;
+    transition: .25s;
+}
+
+.service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(16,36,61,.08);
+}
+
+.service-icon {
+    font-size: 30px;
+    margin-bottom: 17px;
+}
+
+.service-card h3 {
+    color: var(--navy);
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.service-card p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.why {
+    background: white;
+}
+
+.why-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    max-width: 900px;
+    margin: 40px auto 0;
+}
+
+.why-item {
+    padding: 22px;
+    background: #f8f9fb;
+    border-left: 3px solid var(--gold);
+}
+
+.why-item h3 {
+    color: var(--navy);
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+
+.why-item p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.cta {
+    background: var(--navy);
+    text-align: center;
+    color: white;
+}
+
+.cta h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+.cta p {
+    color: #d6dfeb;
+    margin-bottom: 25px;
+}
+
+.contact {
+    background: var(--cream);
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    max-width: 950px;
+    margin: 40px auto 0;
+}
+
+.contact-info {
+    padding: 30px;
+    background: white;
+    border-radius: 8px;
+}
+
+.contact-info h3 {
+    color: var(--navy);
+    margin-bottom: 20px;
+}
+
+.contact-info p {
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.contact-info a {
+    color: #987536;
+}
+
+.contact-form {
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+}
+
+.contact-form h3 {
+    color: var(--navy);
+    margin-bottom: 20px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 14px;
+    border: 1px solid #d9dee6;
+    border-radius: 4px;
+    font: inherit;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.submit-button {
+    border: 0;
+    background: var(--navy);
+    color: white;
+    padding: 14px 24px;
+    width: 100%;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.form-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+footer {
+    background: #09182a;
+    color: #cbd5e1;
+    text-align: center;
+    padding: 35px 8%;
+    font-size: 13px;
+}
+
+.footer-brand {
+    color: var(--gold);
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.footer-links {
+    margin: 18px 0;
+}
+
+.footer-links a {
+    color: white;
+    margin: 0 10px;
+}
+
+.disclaimer {
+    max-width: 850px;
+    margin: 20px auto 0;
+    color: #aeb9c8;
+    font-size: 11px;
+}
+
+@media(max-width: 850px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 13px;
+    }
+
+    .service-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .hero {
+        padding: 75px 7%;
+    }
+
+    section {
+        padding: 60px 6%;
+    }
+
+    .service-grid,
+    .why-grid,
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .button,
+    .button-outline {
+        margin-bottom: 12px;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-    <div class="logo">TRUST FACTOR</div>
+    <div class="brand">
+        <div class="brand-icon">TF</div>
+        <div class="brand-name">
+            TRUST FACTOR
+            <small>IMMIGRATION SERVICES</small>
+        </div>
+    </div>
 
     <nav>
         <a href="#home">Home</a>
         <a href="#about">About</a>
         <a href="#services">Services</a>
-        <a href="#contact">Contact</a>
+        <a href="#why-us">Why Us</a>
+        <a href="#contact" class="nav-button">Contact Us</a>
     </nav>
 </header>
 
 <main>
 
 <section class="hero" id="home">
-    <h1>Your Journey Begins With Trust</h1>
+    <div class="hero-content">
 
-    <p>
-        Your trusted partner for visa assistance,
-        immigration documentation, passport services
-        and international flight bookings.
-    </p>
+        <div class="eyebrow">Welcome to Trust Factor</div>
 
-    <a href="#contact" class="btn">Contact Us Today</a>
+        <h1>Your Journey Begins With Trust.</h1>
+
+        <p>
+            From visa application assistance and documentation
+            support to passport services and flight bookings,
+            we're here to help make your travel journey simpler.
+        </p>
+
+        <a href="#services" class="button">Explore Our Services</a>
+        <a href="#contact" class="button-outline">Get In Touch</a>
+
+    </div>
 </section>
 
-<section id="about" class="about">
-    <h2 class="section-title">About Trust Factor</h2>
+<section class="about" id="about">
 
-    <p class="intro">
-        At Trust Factor Immigration Services, our goal is
-        to simplify travel and documentation processes
-        through reliable assistance, transparent communication
-        and customer-focused service.
+    <div class="section-label">Who We Are</div>
+
+    <h2 class="section-title">
+        Welcome to Trust Factor Immigration Services
+    </h2>
+
+    <p class="section-intro">
+        Your trusted starting point for travel and documentation assistance.
     </p>
+
+    <div class="about-content">
+
+        <p>
+            At Trust Factor Immigration Services, we understand
+            that international travel and documentation processes
+            can sometimes feel complicated.
+        </p>
+
+        <p>
+            Our goal is to provide organized assistance,
+            transparent communication and customer-focused
+            support for your travel and documentation requirements.
+        </p>
+
+        <p>
+            Whether you need assistance preparing visa application
+            documents, passport-related support or flight bookings,
+            we're committed to helping you navigate the process
+            with greater clarity and confidence.
+        </p>
+
+    </div>
+
 </section>
 
-<section id="services" class="services">
+<section class="services" id="services">
+
+    <div class="section-label">What We Offer</div>
 
     <h2 class="section-title">Our Services</h2>
 
-    <p class="intro">
-        Explore our immigration, passport and travel assistance services.
+    <p class="section-intro">
+        A range of documentation and travel-related assistance
+        services designed around your requirements.
     </p>
 
     <div class="service-grid">
 
         <div class="service-card">
+            <div class="service-icon">🌍</div>
             <h3>Visa Assistance</h3>
             <p>
-                Visa application preparation assistance,
-                document organization and general process guidance.
+                Assistance with visa application preparation,
+                document organization and general application
+                process information.
             </p>
         </div>
 
         <div class="service-card">
-            <h3>Immigration Services</h3>
+            <div class="service-icon">📄</div>
+            <h3>Immigration Documentation</h3>
             <p>
-                Administrative support and documentation
-                assistance for immigration-related processes.
+                Administrative documentation support and
+                assistance organizing paperwork for
+                immigration-related processes.
             </p>
         </div>
 
         <div class="service-card">
+            <div class="service-icon">🛂</div>
             <h3>Passport Services</h3>
             <p>
-                Passport application documentation
-                and related service assistance.
+                Assistance with passport application
+                documentation and related service information.
             </p>
         </div>
 
         <div class="service-card">
+            <div class="service-icon">✈️</div>
             <h3>Flight Ticket Booking</h3>
             <p>
-                Domestic and international flight
-                booking and travel assistance.
+                Domestic and international flight ticket
+                booking assistance for your travel plans.
+            </p>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">🧳</div>
+            <h3>Travel Assistance</h3>
+            <p>
+                General travel planning support and
+                assistance with organizing your journey.
+            </p>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">🤝</div>
+            <h3>Customer Support</h3>
+            <p>
+                Friendly communication and guidance
+                to help you understand available services
+                and documentation requirements.
             </p>
         </div>
 
     </div>
+
 </section>
 
-<section id="contact" class="contact">
+<section class="why" id="why-us">
 
-    <h2>Let's Plan Your Next Journey</h2>
+    <div class="section-label">Our Commitment</div>
 
-    <p>Need assistance? Contact our team today.</p>
+    <h2 class="section-title">Why Choose Trust Factor?</h2>
 
-    <p>Email: YOUR_EMAIL@example.com</p>
+    <p class="section-intro">
+        We believe every customer deserves clear communication
+        and a professional service experience.
+    </p>
 
-    <p>Phone: YOUR_PHONE_NUMBER</p>
+    <div class="why-grid">
 
-    <p>Trust Factor Immigration Services</p>
+        <div class="why-item">
+            <h3>Customer-Focused Service</h3>
+            <p>
+                We take time to understand customer requirements
+                and available assistance options.
+            </p>
+        </div>
+
+        <div class="why-item">
+            <h3>Transparent Communication</h3>
+            <p>
+                Clear information about services, documentation
+                and applicable service charges.
+            </p>
+        </div>
+
+        <div class="why-item">
+            <h3>Organized Assistance</h3>
+            <p>
+                Structured support to help customers organize
+                their travel and documentation requirements.
+            </p>
+        </div>
+
+        <div class="why-item">
+            <h3>Convenient Support</h3>
+            <p>
+                Contact our team to discuss your requirements
+                and available services.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="cta">
+
+    <h2>Planning Your Next Journey?</h2>
+
+    <p>
+        Let us know what assistance you need.
+        Our team is ready to hear from you.
+    </p>
+
+    <a href="#contact" class="button">Start Your Inquiry</a>
+
+</section>
+
+<section class="contact" id="contact">
+
+    <div class="section-label">Get In Touch</div>
+
+    <h2 class="section-title">Let's Talk About Your Journey</h2>
+
+    <p class="section-intro">
+        Have a question about our services?
+        Contact us to discuss your requirements.
+    </p>
+
+    <div class="contact-grid">
+
+        <div class="contact-info">
+
+            <h3>Contact Information</h3>
+
+            <p><strong>Business:</strong><br>
+                Trust Factor Immigration Services
+            </p>
+
+            <p><strong>Email:</strong><br>
+                YOUR_EMAIL@example.com
+            </p>
+
+            <p><strong>Phone:</strong><br>
+                YOUR_PHONE_NUMBER
+            </p>
+
+            <p><strong>Location:</strong><br>
+                YOUR_BUSINESS_LOCATION
+            </p>
+
+            <p>
+                Please contact us for information
+                about our services and availability.
+            </p>
+
+        </div>
+
+        <div class="contact-form">
+
+            <h3>Send an Inquiry</h3>
+
+            <form id="inquiryForm">
+
+                <input type="text" id="customerName"
+                    placeholder="Your Full Name" required>
+
+                <input type="email" id="customerEmail"
+                    placeholder="Your Email Address" required>
+
+                <input type="tel" id="customerPhone"
+                    placeholder="Your Phone Number">
+
+                <select id="service" required>
+                    <option value="">Select a Service</option>
+                    <option>Visa Assistance</option>
+                    <option>Immigration Documentation</option>
+                    <option>Passport Services</option>
+                    <option>Flight Ticket Booking</option>
+                    <option>Travel Assistance</option>
+                    <option>Other Inquiry</option>
+                </select>
+
+                <textarea id="message"
+                    placeholder="Tell us about your requirements"
+                    required></textarea>
+
+                <button type="submit" class="submit-button">
+                    Submit Inquiry
+                </button>
+
+                <p class="form-note">
+                    Please do not enter passport numbers,
+                    Social Security numbers or sensitive
+                    immigration information in this form.
+                </p>
+
+            </form>
+
+        </div>
+
+    </div>
 
 </section>
 
 </main>
 
 <footer>
-    © 2026 Trust Factor Immigration Services.
-    All Rights Reserved.
 
-    <p>
-        We are an independent service provider and are
-        not affiliated with any government agency.
-        Visa approvals and immigration outcomes are
-        determined by the relevant authorities.
+    <div class="footer-brand">
+        TRUST FACTOR IMMIGRATION SERVICES
+    </div>
+
+    <p>Your Journey Begins With Trust.</p>
+
+    <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+    </div>
+
+    <div class="disclaimer">
+        Trust Factor Immigration Services is an independent
+        service provider and is not affiliated with any
+        government agency. We provide administrative and
+        travel-related assistance, not legal representation
+        or immigration legal advice. Visa and immigration
+        decisions are made solely by the relevant government
+        authorities. No approval or outcome is guaranteed.
+    </div>
+
+    <p style="margin-top:20px">
+        © 2026 Trust Factor Immigration Services.
+        All Rights Reserved.
     </p>
+
 </footer>
+
+<script>
+document.getElementById("inquiryForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    alert("Thank you for your inquiry. Our online inquiry system is not connected yet. Please contact our business directly by email or phone.");
+
+});
+</script>
 
 </body>
 </html>
