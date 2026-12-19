@@ -1,0 +1,6 @@
+name = "tfis-inquiry-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+
+[vars]
+ALLOWED_ORIGIN = "https://YOUR-WEBSITE-DOMAIN.example"

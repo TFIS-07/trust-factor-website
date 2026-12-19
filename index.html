@@ -1203,6 +1203,8 @@ footer {
             type="text"
             id="name" name="name"
             placeholder="Full Name"
+            minlength="2"
+            maxlength="100"
             required
           >
 
@@ -1210,6 +1212,7 @@ footer {
             type="email"
             id="email" name="email"
             placeholder="Email Address"
+            maxlength="254"
             required
           >
 
@@ -1217,6 +1220,8 @@ footer {
             type="tel"
             id="phone" name="phone"
             placeholder="Phone Number"
+            maxlength="30"
+            required
           >
 
           <label class="form-honeypot" aria-hidden="true">
@@ -1247,11 +1252,12 @@ footer {
           <textarea
             id="message" name="message"
             placeholder="How can we assist you?"
+            maxlength="5000"
             required
           ></textarea>
 
           <button class="submit-btn" type="submit">
-            Send
+            Submit Inquiry
           </button>
 
           <p class="form-note">
@@ -1322,132 +1328,100 @@ footer {
 >◉</a>
 
 <script>
-const APPS_SCRIPT_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+const INQUIRY_API_URL = "https://YOUR-WORKER.workers.dev/inquiry";
 const contactForm = document.getElementById("contactForm");
 const submitButton = contactForm.querySelector(".submit-btn");
 const inquiryStatus = document.getElementById("inquiryStatus");
 const originalSubmitLabel = submitButton.textContent.trim();
-const STATUS_TIMEOUT_MS = 60000;
+let isSubmittingInquiry = false;
 
 function setInquiryStatus(message, state) {
   inquiryStatus.textContent = message;
   inquiryStatus.className = "inquiry-status is-visible is-" + state;
 }
 
-function createRequestId() {
-  if (!window.crypto || !window.crypto.getRandomValues) {
-    throw new Error("Secure random IDs are not supported by this browser.");
-  }
-
-  const bytes = new Uint8Array(16);
-  window.crypto.getRandomValues(bytes);
-  return Array.from(bytes, function(byte) {
-    return byte.toString(16).padStart(2, "0");
-  }).join("");
-}
-
-function getInquiryStatus(requestId) {
-  return new Promise(function(resolve, reject) {
-    const callbackName = "__tfisInquiryStatus_" + requestId;
-    const script = document.createElement("script");
-    let settled = false;
-
-    function finish(error, result) {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timeout);
-      script.remove();
-      delete window[callbackName];
-      if (error) reject(error);
-      else resolve(result);
-    }
-
-    const timeout = window.setTimeout(function() {
-      finish(new Error("Could not verify inquiry processing."));
-    }, 10000);
-
-    window[callbackName] = function(result) {
-      finish(null, result);
-    };
-    script.onerror = function() {
-      finish(new Error("Could not check inquiry processing."));
-    };
-    script.src =
-      APPS_SCRIPT_URL +
-      "?requestId=" + encodeURIComponent(requestId) +
-      "&callback=" + encodeURIComponent(callbackName) +
-      "&_=" + Date.now();
-    document.head.appendChild(script);
-  });
-}
-
-async function waitForInquiryResult(requestId) {
-  const deadline = Date.now() + STATUS_TIMEOUT_MS;
-
-  while (Date.now() < deadline) {
-    const result = await getInquiryStatus(requestId);
-    if (!result || result.requestId !== requestId) {
-      throw new Error("The inquiry status response was invalid.");
-    }
-    if (result.status === "success") return;
-    if (result.status === "error") {
-      throw new Error("The inquiry could not be processed.");
-    }
-    await new Promise(function(resolve) {
-      window.setTimeout(resolve, 1200);
-    });
-  }
-
-  throw new Error("The inquiry was sent, but delivery could not be confirmed. Please contact us before submitting it again.");
-}
-
 contactForm.addEventListener("submit", async function(event) {
   event.preventDefault();
 
+  if (isSubmittingInquiry) return;
   if (!contactForm.reportValidity()) return;
-  if (APPS_SCRIPT_URL.indexOf("PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE") !== -1) {
+
+  if (INQUIRY_API_URL.includes("YOUR-WORKER")) {
     setInquiryStatus("Online inquiry submission is not configured yet. Please contact us by phone or email.", "error");
     return;
   }
 
-  inquiryStatus.textContent = "";
-  inquiryStatus.className = "inquiry-status";
+  const formData = new FormData(contactForm);
+  const inquiry = {
+    fullName: String(formData.get("name") || "").trim(),
+    email: String(formData.get("email") || "").trim(),
+    phone: String(formData.get("phone") || "").trim(),
+    service: String(formData.get("service") || "").trim(),
+    country: String(formData.get("country") || "").trim(),
+    message: String(formData.get("message") || "").trim(),
+    website: String(formData.get("website") || "").trim()
+  };
+
+  if (
+    inquiry.fullName.length < 2 ||
+    !inquiry.email ||
+    !inquiry.phone ||
+    !inquiry.service ||
+    !inquiry.country ||
+    !inquiry.message
+  ) {
+    setInquiryStatus("Please complete all required fields.", "error");
+    return;
+  }
+  const phoneDigits = inquiry.phone.replace(/\D/g, "");
+  if (
+    !/^\+?[0-9().\-\s]{7,30}$/.test(inquiry.phone) ||
+    phoneDigits.length < 7 ||
+    phoneDigits.length > 15
+  ) {
+    setInquiryStatus("Please enter a valid phone number.", "error");
+    return;
+  }
+
+  isSubmittingInquiry = true;
   submitButton.disabled = true;
   submitButton.classList.add("is-loading");
   submitButton.textContent = "Sending...";
   submitButton.setAttribute("aria-busy", "true");
 
   try {
-    const requestId = createRequestId();
-    const inquiry = {
-      requestId: requestId,
-      name: document.getElementById("name").value.trim(),
-      email: document.getElementById("email").value.trim(),
-      phone: document.getElementById("phone").value.trim(),
-      service: document.getElementById("service").value,
-      country: document.getElementById("country").value.trim(),
-      message: document.getElementById("message").value.trim(),
-      website: document.getElementById("website").value.trim()
-    };
-
-    await fetch(APPS_SCRIPT_URL, {
+    setInquiryStatus("Sending your inquiry securely...", "success");
+    const response = await fetch(INQUIRY_API_URL, {
       method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(inquiry)
     });
 
-    await waitForInquiryResult(requestId);
+    let result;
+    try {
+      result = await response.json();
+    } catch (error) {
+      throw new Error("The inquiry service returned an unreadable response.");
+    }
+    if (!response.ok || !result || result.success !== true) {
+      throw new Error(
+        result && typeof result.error === "string"
+          ? result.error
+          : "The inquiry could not be delivered. Please try again."
+      );
+    }
+
     contactForm.reset();
     setInquiryStatus("Thank you. Your inquiry was sent successfully.", "success");
   } catch (error) {
     setInquiryStatus(
-      error.message === "The inquiry was sent, but delivery could not be confirmed. Please contact us before submitting it again."
+      error instanceof Error
         ? error.message
         : "We couldn't send your inquiry. Please try again or contact us by phone or email.",
       "error"
     );
   } finally {
+    isSubmittingInquiry = false;
     submitButton.disabled = false;
     submitButton.classList.remove("is-loading");
     submitButton.textContent = originalSubmitLabel;
