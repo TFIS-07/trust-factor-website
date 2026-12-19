@@ -128,15 +128,30 @@ nav a:hover { color: #a17c3e; }
 /* HERO */
 
 .hero {
+  position: relative;
   min-height: 610px;
-  display: flex;
-  align-items: center;
-  color: white;
-  background:
-    linear-gradient(90deg, rgba(8,25,45,.96), rgba(13,36,62,.77)),
-    url("backgound.jpeg");
-  background-size: cover;
-  background-position: center;
+  padding: 0;
+  overflow: hidden;
+  background: #10243d;
+}
+
+.hero-slides {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
 }
 
 /* COMMON SECTION */
@@ -547,10 +562,6 @@ footer {
 
   .hero { min-height: 560px; }
 
-  .hero h1 { font-size: 42px; }
-
-  .hero p { font-size: 15px; }
-
   .about-grid,
   .visa-grid,
   .contact-grid {
@@ -603,34 +614,10 @@ footer {
 <!-- HERO -->
 
 <section class="hero" id="home">
-  <div class="container">
-    <div class="hero-content">
-
-      <div class="eyebrow">
-        TRUST • GUIDANCE • TRAVEL
-      </div>
-
-      <h1>
-        Your Journey.<br>
-        <span>Our Commitment.</span>
-      </h1>
-
-      <p>
-        Your trusted destination for USA B1/B2 visa
-        application assistance, immigration documentation,
-        passport services and domestic and international
-        flight bookings.
-      </p>
-
-      <a href="#services" class="btn btn-gold">
-        Explore Our Services
-      </a>
-
-      <a href="#contact" class="btn btn-outline">
-        Speak With Our Team
-      </a>
-
-    </div>
+  <div class="hero-slides" aria-label="Travel and destination images">
+    <img class="hero-slide is-active" src="backgound.jpeg" alt="" aria-hidden="true">
+    <img class="hero-slide" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&amp;fit=crop&amp;w=2000&amp;q=85" alt="" aria-hidden="true">
+    <img class="hero-slide" src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&amp;fit=crop&amp;w=2000&amp;q=85" alt="" aria-hidden="true">
   </div>
 </section>
 
@@ -1142,6 +1129,19 @@ footer {
 */
 
 const WHATSAPP_NUMBER = "REPLACE_WITH_WHATSAPP_NUMBER";
+
+const heroSlides = document.querySelectorAll(".hero-slide");
+if (
+  heroSlides.length > 1 &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  let activeHeroSlide = 0;
+  window.setInterval(function() {
+    heroSlides[activeHeroSlide].classList.remove("is-active");
+    activeHeroSlide = (activeHeroSlide + 1) % heroSlides.length;
+    heroSlides[activeHeroSlide].classList.add("is-active");
+  }, 5000);
+}
 
 document.getElementById("contactForm").addEventListener(
   "submit",
