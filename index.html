@@ -697,6 +697,11 @@ footer {
     gap: 13px;
   }
 
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
   .service-grid { grid-template-columns: repeat(2,1fr); }
   .why-grid { grid-template-columns: repeat(2,1fr); }
   .process-grid { grid-template-columns: repeat(2,1fr); }
@@ -745,7 +750,11 @@ footer {
     gap: 25px;
   }
 
-  .about-image { min-height: 260px; }
+  .about-image {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 3 / 2;
+  }
 
   .service-grid,
   .why-grid,
