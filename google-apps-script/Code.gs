@@ -43,23 +43,26 @@ function doPost(e) {
       "New website inquiry received",
       "",
       "Customer full name: " + inquiry.fullName.trim(),
-      "Email address: " + inquiry.email.trim(),
-      "Phone number: " + inquiry.phone.trim(),
+      "Email address: " + (inquiry.email.trim() || "Not provided"),
+      "Phone number: " + (inquiry.phone.trim() || "Not provided"),
       "Immigration service selected: " + inquiry.service.trim(),
-      "Country of interest: " + inquiry.country.trim(),
+      "Location: " + inquiry.location.trim(),
       "Customer message:",
       inquiry.message.trim(),
       "",
       "Submission date and time: " + submittedAt
     ].join("\n");
 
-    MailApp.sendEmail({
+    const emailOptions = {
       to: recipient,
       subject: "New TFIS website inquiry",
       body: body,
-      replyTo: inquiry.email.trim(),
       name: "TFIS Website Inquiry"
-    });
+    };
+    if (inquiry.email.trim()) {
+      emailOptions.replyTo = inquiry.email.trim();
+    }
+    MailApp.sendEmail(emailOptions);
 
     return jsonResponse({ success: true, submissionDateTime: submittedAt });
   } catch (error) {
@@ -78,10 +81,10 @@ function validateInquiry(inquiry) {
 
   const requiredFields = [
     "fullName",
+    "location",
     "email",
     "phone",
     "service",
-    "country",
     "message",
     "website"
   ];
@@ -92,38 +95,41 @@ function validateInquiry(inquiry) {
   }
 
   const fullName = inquiry.fullName.trim();
+  const location = inquiry.location.trim();
   const email = inquiry.email.trim();
   const phone = inquiry.phone.trim();
   const service = inquiry.service.trim();
-  const country = inquiry.country.trim();
   const message = inquiry.message.trim();
 
   if (fullName.length < 2 || fullName.length > 100) {
-    return "Please enter a valid full name.";
+    return "Please enter a valid customer name.";
   }
-  if (
-    email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  ) {
-    return "Please enter a valid email address.";
+  if (!location || location.length > 100) {
+    return "Please enter a valid location.";
+  }
+  if (!phone && !email) {
+    return "Please enter a phone number or provide your Gmail address.";
   }
   const phoneDigits = phone.replace(/\D/g, "");
-  if (
+  if (phone && (
     phone.length > 30 ||
     !/^\+?[0-9().\-\s]+$/.test(phone) ||
     phoneDigits.length < 7 ||
     phoneDigits.length > 15
-  ) {
+  )) {
     return "Please enter a valid phone number.";
+  }
+  if (email && (
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  )) {
+    return "Please enter a valid Gmail address.";
   }
   if (!ALLOWED_SERVICES.includes(service)) {
     return "Please select a valid service.";
   }
-  if (!country || country.length > 100) {
-    return "Please enter a valid country of interest.";
-  }
   if (!message || message.length > 5000) {
-    return "Please enter a message of 1 to 5000 characters.";
+    return "Please enter a description of 1 to 5000 characters.";
   }
 
   return "";
