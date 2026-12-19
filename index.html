@@ -70,10 +70,11 @@ header {
   align-items: center;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.brand img {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+    display: block;
 }
 
 .brand-symbol {
@@ -637,12 +638,9 @@ footer {
   <div class="header-inner">
 
     <a href="#home" class="brand">
-      <div class="brand-symbol">TF</div>
-      <div class="brand-name">
-        TRUST FACTOR
-        <small>IMMIGRATION SERVICES</small>
-      </div>
-    </a>
+    <img src="tfis-logo.png"
+         alt="Trust Factor Immigration Services Logo">
+</a>
 
     <nav>
       <a href="#home">Home</a>
