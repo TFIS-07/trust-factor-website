@@ -4,789 +4,1241 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Trust Factor Immigration Services | Visa & Travel Assistance</title>
+<title>TFIS | Trust Factor Immigration Services</title>
 
-<meta name="description" content="Trust Factor Immigration Services provides visa application assistance, immigration documentation support, passport assistance and flight ticket booking.">
+<meta name="description" content="TFIS Trust Factor Immigration Services provides USA B1 B2 visa application assistance, immigration documentation support, passport applications and renewals, domestic and international flight bookings.">
+
+<meta name="keywords" content="USA B1 B2 visa assistance, passport renewal, passport application, immigration documentation, flight ticket booking, travel assistance">
 
 <meta name="theme-color" content="#10243d">
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
+<style>
 :root {
-    --navy: #10243d;
-    --navy-light: #1c3c5e;
-    --gold: #d9b978;
-    --cream: #faf8f3;
-    --text: #344054;
-    --muted: #667085;
+  --navy: #10243d;
+  --navy2: #193b5e;
+  --gold: #d8b875;
+  --cream: #faf8f3;
+  --text: #344054;
+  --muted: #697586;
+  --white: #ffffff;
 }
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-html {
-    scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
-    font-family: 'DM Sans', Arial, sans-serif;
-    color: var(--text);
-    line-height: 1.7;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  line-height: 1.7;
+  background: white;
 }
 
-a {
-    text-decoration: none;
+a { text-decoration: none; }
+
+.container {
+  width: 86%;
+  max-width: 1200px;
+  margin: auto;
 }
+
+/* HEADER */
 
 header {
-    background: white;
-    padding: 16px 7%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 15px rgba(0,0,0,.06);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: white;
+  box-shadow: 0 3px 20px rgba(0,0,0,.06);
+}
+
+.header-inner {
+  width: 88%;
+  max-width: 1250px;
+  margin: auto;
+  min-height: 82px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.brand-icon {
-    background: var(--navy);
-    color: var(--gold);
-    width: 45px;
-    height: 45px;
-    display: grid;
-    place-items: center;
-    border-radius: 8px;
-    font-size: 23px;
-    font-weight: bold;
+.brand-symbol {
+  height: 49px;
+  width: 49px;
+  border-radius: 9px;
+  background: var(--navy);
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-size: 19px;
+  font-weight: 800;
+  border: 1px solid var(--gold);
 }
 
 .brand-name {
-    color: var(--navy);
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 1.3;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
 }
 
 .brand-name small {
-    display: block;
-    color: #9b7c43;
-    font-size: 10px;
-    letter-spacing: 2px;
-    font-weight: 600;
+  display: block;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #a27f43;
+  margin-top: 4px;
 }
 
 nav {
-    display: flex;
-    gap: 25px;
-    align-items: center;
+  display: flex;
+  align-items: center;
+  gap: 25px;
 }
 
 nav a {
-    color: var(--navy);
-    font-size: 13px;
-    font-weight: 600;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
 }
 
-nav a:hover {
-    color: #ae8742;
+nav a:hover { color: #a17c3e; }
+
+.nav-cta {
+  background: var(--navy);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 4px;
 }
 
-.nav-button {
-    background: var(--navy);
-    color: white;
-    padding: 11px 18px;
-    border-radius: 5px;
-}
+/* HERO */
 
 .hero {
-    background:
-      linear-gradient(90deg, rgba(9,25,44,.96), rgba(16,36,61,.80)),
-      url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1800&q=85');
-    background-position: center;
-    background-size: cover;
-    color: white;
-    padding: 115px 8%;
-    min-height: 540px;
-    display: flex;
-    align-items: center;
+  min-height: 610px;
+  display: flex;
+  align-items: center;
+  color: white;
+  background:
+    linear-gradient(90deg, rgba(8,25,45,.96), rgba(13,36,62,.77)),
+    url("https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2000&q=85");
+  background-size: cover;
+  background-position: center;
 }
 
-.hero-content {
-    max-width: 760px;
-}
+.hero-content { max-width: 760px; }
 
 .eyebrow {
-    color: var(--gold);
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 20px;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 22px;
 }
 
 .hero h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(38px, 6vw, 65px);
-    line-height: 1.15;
-    margin-bottom: 23px;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 1.15;
+  margin-bottom: 25px;
 }
+
+.hero h1 span { color: var(--gold); }
 
 .hero p {
-    color: #e0e6ee;
-    font-size: 17px;
-    max-width: 620px;
-    margin-bottom: 32px;
+  color: #e2e8f0;
+  font-size: 17px;
+  max-width: 650px;
+  margin-bottom: 32px;
 }
 
-.button {
-    display: inline-block;
-    background: var(--gold);
-    color: var(--navy);
-    padding: 14px 25px;
-    border-radius: 4px;
-    font-weight: 700;
-    margin-right: 10px;
+.btn {
+  display: inline-block;
+  padding: 14px 25px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-right: 10px;
+  transition: .2s;
 }
 
-.button-outline {
-    border: 1px solid white;
-    color: white;
-    padding: 13px 24px;
-    border-radius: 4px;
-    display: inline-block;
+.btn-gold {
+  background: var(--gold);
+  color: var(--navy);
 }
 
-section {
-    padding: 85px 8%;
+.btn-gold:hover { background: white; }
+
+.btn-outline {
+  color: white;
+  border: 1px solid white;
 }
+
+.btn-outline:hover {
+  background: white;
+  color: var(--navy);
+}
+
+/* COMMON SECTION */
+
+section { padding: 85px 0; }
 
 .section-label {
-    color: #ad8849;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    text-align: center;
+  text-align: center;
+  color: #a47e3f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
 .section-title {
-    font-family: 'Playfair Display', serif;
-    color: var(--navy);
-    font-size: clamp(30px, 4vw, 42px);
-    text-align: center;
-    margin: 10px 0 18px;
+  text-align: center;
+  color: var(--navy);
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 4vw, 43px);
+  line-height: 1.3;
+  margin: 12px 0 18px;
 }
 
-.section-intro {
-    color: var(--muted);
-    max-width: 720px;
-    margin: auto;
-    text-align: center;
+.section-desc {
+  text-align: center;
+  color: var(--muted);
+  max-width: 730px;
+  margin: auto;
+  font-size: 15px;
 }
 
-.about {
-    background: white;
+/* ABOUT */
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 55px;
+  align-items: center;
+  margin-top: 45px;
 }
 
-.about-content {
-    max-width: 850px;
-    margin: 35px auto 0;
-    text-align: center;
+.about-image {
+  min-height: 380px;
+  border-radius: 10px;
+  background:
+    linear-gradient(rgba(16,36,61,.1),rgba(16,36,61,.1)),
+    url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=85");
+  background-size: cover;
+  background-position: center;
 }
 
-.about-content p {
-    margin-bottom: 15px;
+.about-text h3 {
+  font-family: 'Playfair Display', serif;
+  color: var(--navy);
+  font-size: 30px;
+  margin-bottom: 20px;
 }
+
+.about-text p {
+  color: var(--muted);
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+/* SERVICES */
 
 .services {
-    background: var(--cream);
+  background: var(--cream);
 }
 
 .service-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 23px;
-    margin-top: 45px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-top: 45px;
 }
 
 .service-card {
-    background: white;
-    padding: 30px;
-    border: 1px solid #eee9df;
-    border-radius: 9px;
-    transition: .25s;
+  background: white;
+  border: 1px solid #eee9df;
+  border-radius: 9px;
+  padding: 30px 25px;
+  transition: .25s;
 }
 
 .service-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 30px rgba(16,36,61,.08);
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(16,36,61,.09);
 }
 
 .service-icon {
-    font-size: 30px;
-    margin-bottom: 17px;
+  width: 52px;
+  height: 52px;
+  border-radius: 9px;
+  background: #f4efe4;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  margin-bottom: 20px;
 }
 
 .service-card h3 {
-    color: var(--navy);
-    font-size: 18px;
-    margin-bottom: 12px;
+  color: var(--navy);
+  font-size: 18px;
+  margin-bottom: 12px;
 }
 
 .service-card p {
-    color: var(--muted);
-    font-size: 14px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
-.why {
-    background: white;
+/* VISA FEATURE */
+
+.visa-feature {
+  background: var(--navy);
+  color: white;
 }
+
+.visa-grid {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 55px;
+  align-items: center;
+}
+
+.visa-feature .section-label {
+  text-align: left;
+  color: var(--gold);
+}
+
+.visa-feature h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 39px;
+  margin: 12px 0 20px;
+  line-height: 1.3;
+}
+
+.visa-feature p {
+  color: #d4deea;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.visa-list {
+  background: #1b3857;
+  border: 1px solid #38516b;
+  padding: 30px;
+  border-radius: 9px;
+}
+
+.visa-list h3 {
+  color: var(--gold);
+  margin-bottom: 18px;
+}
+
+.visa-list ul {
+  list-style: none;
+}
+
+.visa-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid #40546b;
+  color: #e5ebf2;
+  font-size: 14px;
+}
+
+.visa-list li:last-child { border: none; }
+
+/* WHY US */
 
 .why-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 25px;
-    max-width: 900px;
-    margin: 40px auto 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-top: 40px;
 }
 
-.why-item {
-    padding: 22px;
-    background: #f8f9fb;
-    border-left: 3px solid var(--gold);
+.why-card {
+  text-align: center;
+  padding: 25px 18px;
+  background: #f8f9fb;
+  border-radius: 8px;
 }
 
-.why-item h3 {
-    color: var(--navy);
-    font-size: 17px;
-    margin-bottom: 7px;
+.why-card h3 {
+  color: var(--navy);
+  font-size: 16px;
+  margin: 12px 0;
 }
 
-.why-item p {
-    font-size: 14px;
-    color: var(--muted);
+.why-card p {
+  color: var(--muted);
+  font-size: 13px;
 }
+
+/* PROCESS */
+
+.process {
+  background: var(--cream);
+}
+
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.process-card {
+  padding: 25px;
+  background: white;
+  border-radius: 8px;
+}
+
+.process-number {
+  color: #ad8747;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.process-card h3 {
+  color: var(--navy);
+  font-size: 16px;
+  margin: 8px 0;
+}
+
+.process-card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* CTA */
 
 .cta {
-    background: var(--navy);
-    text-align: center;
-    color: white;
+  background: var(--navy);
+  text-align: center;
+  color: white;
 }
 
 .cta h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 36px;
-    margin-bottom: 15px;
+  font-family: 'Playfair Display', serif;
+  font-size: 38px;
+  margin-bottom: 15px;
 }
 
 .cta p {
-    color: #d6dfeb;
-    margin-bottom: 25px;
+  color: #d7e0ea;
+  margin-bottom: 27px;
 }
 
-.contact {
-    background: var(--cream);
-}
+/* CONTACT */
+
+.contact { background: white; }
 
 .contact-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 35px;
-    max-width: 950px;
-    margin: 40px auto 0;
+  display: grid;
+  grid-template-columns: .85fr 1.15fr;
+  gap: 30px;
+  max-width: 1000px;
+  margin: 40px auto 0;
 }
 
-.contact-info {
-    padding: 30px;
-    background: white;
-    border-radius: 8px;
+.contact-details, .form-box {
+  background: var(--cream);
+  padding: 32px;
+  border-radius: 9px;
 }
 
-.contact-info h3 {
-    color: var(--navy);
-    margin-bottom: 20px;
+.contact-details h3, .form-box h3 {
+  color: var(--navy);
+  font-size: 21px;
+  margin-bottom: 22px;
 }
 
-.contact-info p {
-    margin-bottom: 15px;
-    font-size: 14px;
+.detail {
+  margin-bottom: 20px;
 }
 
-.contact-info a {
-    color: #987536;
+.detail strong {
+  display: block;
+  color: var(--navy);
+  font-size: 13px;
 }
 
-.contact-form {
-    background: white;
-    padding: 30px;
-    border-radius: 8px;
+.detail span {
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
-.contact-form h3 {
-    color: var(--navy);
-    margin-bottom: 20px;
+.form-box input,
+.form-box select,
+.form-box textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d9dfe6;
+  border-radius: 5px;
+  margin-bottom: 14px;
+  background: white;
+  font-family: inherit;
+  font-size: 13px;
 }
 
-input, select, textarea {
-    width: 100%;
-    padding: 13px;
-    margin-bottom: 14px;
-    border: 1px solid #d9dee6;
-    border-radius: 4px;
-    font: inherit;
+.form-box textarea {
+  min-height: 110px;
+  resize: vertical;
 }
 
-textarea {
-    min-height: 110px;
-    resize: vertical;
-}
-
-.submit-button {
-    border: 0;
-    background: var(--navy);
-    color: white;
-    padding: 14px 24px;
-    width: 100%;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 700;
+.submit-btn {
+  width: 100%;
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 15px;
+  cursor: pointer;
+  font-weight: 700;
 }
 
 .form-note {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 12px;
 }
 
+/* FOOTER */
+
 footer {
-    background: #09182a;
-    color: #cbd5e1;
-    text-align: center;
-    padding: 35px 8%;
-    font-size: 13px;
+  background: #09182a;
+  color: #cbd5e1;
+  text-align: center;
+  padding: 38px 7%;
 }
 
 .footer-brand {
-    color: var(--gold);
-    font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 10px;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--gold);
 }
 
 .footer-links {
-    margin: 18px 0;
+  margin: 18px 0;
 }
 
 .footer-links a {
-    color: white;
-    margin: 0 10px;
+  color: white;
+  font-size: 13px;
+  margin: 0 10px;
 }
 
 .disclaimer {
-    max-width: 850px;
-    margin: 20px auto 0;
-    color: #aeb9c8;
-    font-size: 11px;
+  max-width: 900px;
+  margin: 20px auto;
+  font-size: 11px;
+  color: #aeb9c8;
 }
 
-@media(max-width: 850px) {
-    header {
-        flex-direction: column;
-        gap: 15px;
-    }
+.copyright {
+  border-top: 1px solid #26384c;
+  padding-top: 18px;
+  font-size: 12px;
+}
 
-    nav {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 13px;
-    }
+/* WHATSAPP */
 
-    .service-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+.whatsapp {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 999;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #25D366;
+  color: white;
+  font-size: 26px;
+  box-shadow: 0 4px 15px rgba(0,0,0,.2);
+}
+
+/* MOBILE */
+
+@media(max-width: 900px) {
+  .header-inner {
+    flex-direction: column;
+    padding: 15px 0;
+    gap: 14px;
+  }
+
+  nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 13px;
+  }
+
+  .service-grid { grid-template-columns: repeat(2,1fr); }
+  .why-grid { grid-template-columns: repeat(2,1fr); }
+  .process-grid { grid-template-columns: repeat(2,1fr); }
 }
 
 @media(max-width: 600px) {
-    .hero {
-        padding: 75px 7%;
-    }
+  .container { width: 90%; }
 
-    section {
-        padding: 60px 6%;
-    }
+  section { padding: 60px 0; }
 
-    .service-grid,
-    .why-grid,
-    .contact-grid {
-        grid-template-columns: 1fr;
-    }
+  .hero { min-height: 560px; }
 
-    .hero h1 {
-        font-size: 38px;
-    }
+  .hero h1 { font-size: 42px; }
 
-    .button,
-    .button-outline {
-        margin-bottom: 12px;
-    }
+  .hero p { font-size: 15px; }
+
+  .about-grid,
+  .visa-grid,
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .about-image { min-height: 260px; }
+
+  .service-grid,
+  .why-grid,
+  .process-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .visa-feature h2 { font-size: 31px; }
+
+  .cta h2 { font-size: 30px; }
+
+  .btn { margin-bottom: 12px; }
 }
 </style>
 </head>
 
 <body>
 
+<!-- HEADER -->
+
 <header>
-    <div class="brand">
-        <div class="brand-icon">TF</div>
-        <div class="brand-name">
-            TRUST FACTOR
-            <small>IMMIGRATION SERVICES</small>
-        </div>
-    </div>
+  <div class="header-inner">
+
+    <a href="#home" class="brand">
+      <div class="brand-symbol">TF</div>
+      <div class="brand-name">
+        TRUST FACTOR
+        <small>IMMIGRATION SERVICES</small>
+      </div>
+    </a>
 
     <nav>
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#services">Services</a>
-        <a href="#why-us">Why Us</a>
-        <a href="#contact" class="nav-button">Contact Us</a>
+      <a href="#home">Home</a>
+      <a href="#about">About Us</a>
+      <a href="#services">Our Services</a>
+      <a href="#visa">USA Visa</a>
+      <a href="#contact" class="nav-cta">Contact Us</a>
     </nav>
+
+  </div>
 </header>
 
 <main>
 
+<!-- HERO -->
+
 <section class="hero" id="home">
+  <div class="container">
     <div class="hero-content">
 
-        <div class="eyebrow">Welcome to Trust Factor</div>
+      <div class="eyebrow">
+        TRUST • GUIDANCE • TRAVEL
+      </div>
 
-        <h1>Your Journey Begins With Trust.</h1>
+      <h1>
+        Your Journey.<br>
+        <span>Our Commitment.</span>
+      </h1>
 
-        <p>
-            From visa application assistance and documentation
-            support to passport services and flight bookings,
-            we're here to help make your travel journey simpler.
-        </p>
+      <p>
+        Your trusted destination for USA B1/B2 visa
+        application assistance, immigration documentation,
+        passport services and domestic and international
+        flight bookings.
+      </p>
 
-        <a href="#services" class="button">Explore Our Services</a>
-        <a href="#contact" class="button-outline">Get In Touch</a>
+      <a href="#services" class="btn btn-gold">
+        Explore Our Services
+      </a>
+
+      <a href="#contact" class="btn btn-outline">
+        Speak With Our Team
+      </a>
 
     </div>
+  </div>
 </section>
 
-<section class="about" id="about">
+<!-- ABOUT -->
 
-    <div class="section-label">Who We Are</div>
+<section id="about">
+  <div class="container">
+
+    <div class="section-label">ABOUT TFIS</div>
 
     <h2 class="section-title">
-        Welcome to Trust Factor Immigration Services
+      Making Your Travel Journey Simpler
     </h2>
 
-    <p class="section-intro">
-        Your trusted starting point for travel and documentation assistance.
+    <p class="section-desc">
+      Professional assistance for visa documentation,
+      passport applications and travel arrangements.
     </p>
 
-    <div class="about-content">
+    <div class="about-grid">
+
+      <div class="about-image"></div>
+
+      <div class="about-text">
+
+        <h3>Welcome to Trust Factor Immigration Services</h3>
 
         <p>
-            At Trust Factor Immigration Services, we understand
-            that international travel and documentation processes
-            can sometimes feel complicated.
+          At TFIS, we understand that visa applications,
+          immigration documentation and international
+          travel arrangements can involve multiple steps
+          and detailed requirements.
         </p>
 
         <p>
-            Our goal is to provide organized assistance,
-            transparent communication and customer-focused
-            support for your travel and documentation requirements.
+          Our goal is to make these processes more
+          manageable by offering organized administrative
+          assistance, documentation support and customer
+          service throughout your journey.
         </p>
 
         <p>
-            Whether you need assistance preparing visa application
-            documents, passport-related support or flight bookings,
-            we're committed to helping you navigate the process
-            with greater clarity and confidence.
+          From USA visitor visa application preparation
+          to passport-related services and flight bookings,
+          we aim to provide a convenient and transparent
+          service experience.
         </p>
+
+        <a href="#contact" class="btn btn-gold">
+          Connect With TFIS
+        </a>
+
+      </div>
 
     </div>
-
+  </div>
 </section>
 
-<section class="services" id="services">
+<!-- SERVICES -->
 
-    <div class="section-label">What We Offer</div>
+<section class="services" id="services">
+  <div class="container">
+
+    <div class="section-label">OUR EXPERTISE</div>
 
     <h2 class="section-title">Our Services</h2>
 
-    <p class="section-intro">
-        A range of documentation and travel-related assistance
-        services designed around your requirements.
+    <p class="section-desc">
+      Comprehensive assistance for your visa,
+      documentation and travel requirements.
     </p>
 
     <div class="service-grid">
 
-        <div class="service-card">
-            <div class="service-icon">🌍</div>
-            <h3>Visa Assistance</h3>
-            <p>
-                Assistance with visa application preparation,
-                document organization and general application
-                process information.
-            </p>
+      <div class="service-card">
+        <div class="service-icon">🇺🇸</div>
+        <h3>USA B1/B2 Visitor Visa</h3>
+        <p>
+          Assistance with business visitor and tourism
+          visa application preparation, DS-160 information
+          organization, appointment process guidance
+          and supporting documentation.
+        </p>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">📑</div>
+        <h3>Immigration Documentation</h3>
+        <p>
+          Administrative assistance with organizing
+          immigration-related paperwork, application
+          documents and supporting records according
+          to applicable requirements.
+        </p>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">🛂</div>
+        <h3>New Passport Applications</h3>
+        <p>
+          Assistance with new passport application
+          documentation, application information and
+          the relevant submission process.
+        </p>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">🔄</div>
+        <h3>Passport Renewals</h3>
+        <p>
+          Support with passport renewal and re-issue
+          documentation, application preparation and
+          related process information.
+        </p>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">✈️</div>
+        <h3>Domestic Flight Bookings</h3>
+        <p>
+          Flight ticket booking assistance for
+          domestic destinations, helping customers
+          coordinate their travel arrangements.
+        </p>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">🌍</div>
+        <h3>International Flight Bookings</h3>
+        <p>
+          International flight booking assistance,
+          itinerary coordination and travel planning
+          support for destinations worldwide.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- USA VISA -->
+
+<section class="visa-feature" id="visa">
+  <div class="container">
+
+    <div class="visa-grid">
+
+      <div>
+
+        <div class="section-label">
+          USA VISITOR VISA ASSISTANCE
         </div>
 
-        <div class="service-card">
-            <div class="service-icon">📄</div>
-            <h3>Immigration Documentation</h3>
-            <p>
-                Administrative documentation support and
-                assistance organizing paperwork for
-                immigration-related processes.
-            </p>
-        </div>
+        <h2>
+          Planning a Visit to the United States?
+        </h2>
 
-        <div class="service-card">
-            <div class="service-icon">🛂</div>
-            <h3>Passport Services</h3>
-            <p>
-                Assistance with passport application
-                documentation and related service information.
-            </p>
-        </div>
+        <p>
+          Trust Factor Immigration Services offers
+          administrative assistance with USA B1/B2
+          visitor visa application preparation.
+        </p>
 
-        <div class="service-card">
-            <div class="service-icon">✈️</div>
-            <h3>Flight Ticket Booking</h3>
-            <p>
-                Domestic and international flight ticket
-                booking assistance for your travel plans.
-            </p>
-        </div>
+        <p>
+          Whether your intended visit involves business
+          activities permitted under B1 classification
+          or tourism and other permitted visitor activities
+          under B2 classification, our team can assist
+          with organizing application information and
+          documentation.
+        </p>
 
-        <div class="service-card">
-            <div class="service-icon">🧳</div>
-            <h3>Travel Assistance</h3>
-            <p>
-                General travel planning support and
-                assistance with organizing your journey.
-            </p>
-        </div>
+        <a href="#contact" class="btn btn-gold">
+          Enquire About B1/B2 Assistance
+        </a>
 
-        <div class="service-card">
-            <div class="service-icon">🤝</div>
-            <h3>Customer Support</h3>
-            <p>
-                Friendly communication and guidance
-                to help you understand available services
-                and documentation requirements.
-            </p>
-        </div>
+      </div>
+
+      <div class="visa-list">
+
+        <h3>Our Assistance Includes</h3>
+
+        <ul>
+          <li>✓ DS-160 application preparation assistance</li>
+          <li>✓ Supporting document organization</li>
+          <li>✓ General appointment process guidance</li>
+          <li>✓ Travel purpose documentation support</li>
+          <li>✓ General visitor visa process information</li>
+          <li>✓ Customer assistance and coordination</li>
+        </ul>
+
+      </div>
 
     </div>
 
+  </div>
 </section>
 
-<section class="why" id="why-us">
+<!-- WHY CHOOSE US -->
 
-    <div class="section-label">Our Commitment</div>
+<section id="why-us">
+  <div class="container">
 
-    <h2 class="section-title">Why Choose Trust Factor?</h2>
+    <div class="section-label">WHY TFIS</div>
 
-    <p class="section-intro">
-        We believe every customer deserves clear communication
-        and a professional service experience.
+    <h2 class="section-title">
+      A Service Experience Built Around Trust
+    </h2>
+
+    <p class="section-desc">
+      We focus on clear communication, organized
+      assistance and customer convenience.
     </p>
 
     <div class="why-grid">
 
-        <div class="why-item">
-            <h3>Customer-Focused Service</h3>
-            <p>
-                We take time to understand customer requirements
-                and available assistance options.
-            </p>
-        </div>
+      <div class="why-card">
+        <div class="service-icon">🤝</div>
+        <h3>Customer Focus</h3>
+        <p>
+          Understanding your individual service
+          requirements and providing appropriate assistance.
+        </p>
+      </div>
 
-        <div class="why-item">
-            <h3>Transparent Communication</h3>
-            <p>
-                Clear information about services, documentation
-                and applicable service charges.
-            </p>
-        </div>
+      <div class="why-card">
+        <div class="service-icon">📋</div>
+        <h3>Organized Support</h3>
+        <p>
+          Helping you organize application information
+          and documentation.
+        </p>
+      </div>
 
-        <div class="why-item">
-            <h3>Organized Assistance</h3>
-            <p>
-                Structured support to help customers organize
-                their travel and documentation requirements.
-            </p>
-        </div>
+      <div class="why-card">
+        <div class="service-icon">🔎</div>
+        <h3>Transparency</h3>
+        <p>
+          Clear communication about service scope,
+          processes and applicable charges.
+        </p>
+      </div>
 
-        <div class="why-item">
-            <h3>Convenient Support</h3>
-            <p>
-                Contact our team to discuss your requirements
-                and available services.
-            </p>
-        </div>
+      <div class="why-card">
+        <div class="service-icon">🌐</div>
+        <h3>Travel Convenience</h3>
+        <p>
+          Visa, passport and flight booking assistance
+          through one service provider.
+        </p>
+      </div>
 
     </div>
-
+  </div>
 </section>
 
-<section class="cta">
+<!-- HOW IT WORKS -->
 
-    <h2>Planning Your Next Journey?</h2>
+<section class="process">
+  <div class="container">
 
-    <p>
-        Let us know what assistance you need.
-        Our team is ready to hear from you.
+    <div class="section-label">OUR PROCESS</div>
+
+    <h2 class="section-title">
+      How We Assist You
+    </h2>
+
+    <p class="section-desc">
+      A simple approach to understanding and coordinating
+      your service requirements.
     </p>
 
-    <a href="#contact" class="button">Start Your Inquiry</a>
+    <div class="process-grid">
 
+      <div class="process-card">
+        <div class="process-number">01</div>
+        <h3>Contact Us</h3>
+        <p>
+          Share your service requirements with our team.
+        </p>
+      </div>
+
+      <div class="process-card">
+        <div class="process-number">02</div>
+        <h3>Understand Requirements</h3>
+        <p>
+          We discuss the applicable service process
+          and documentation requirements.
+        </p>
+      </div>
+
+      <div class="process-card">
+        <div class="process-number">03</div>
+        <h3>Receive Assistance</h3>
+        <p>
+          Our team assists with the agreed documentation
+          and travel-related activities.
+        </p>
+      </div>
+
+      <div class="process-card">
+        <div class="process-number">04</div>
+        <h3>Customer Support</h3>
+        <p>
+          We provide service coordination and updates
+          within the agreed scope.
+        </p>
+      </div>
+
+    </div>
+  </div>
 </section>
 
+<!-- CALL TO ACTION -->
+
+<section class="cta">
+  <div class="container">
+
+    <h2>Your Next Journey Starts Here</h2>
+
+    <p>
+      Let us understand your requirements and help
+      you explore the services available through TFIS.
+    </p>
+
+    <a href="#contact" class="btn btn-gold">
+      Contact Trust Factor
+    </a>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+
 <section class="contact" id="contact">
+  <div class="container">
 
-    <div class="section-label">Get In Touch</div>
+    <div class="section-label">CONTACT US</div>
 
-    <h2 class="section-title">Let's Talk About Your Journey</h2>
+    <h2 class="section-title">
+      We're Here to Assist You
+    </h2>
 
-    <p class="section-intro">
-        Have a question about our services?
-        Contact us to discuss your requirements.
+    <p class="section-desc">
+      Get in touch with Trust Factor Immigration Services
+      for visa, passport and travel assistance.
     </p>
 
     <div class="contact-grid">
 
-        <div class="contact-info">
+      <div class="contact-details">
 
-            <h3>Contact Information</h3>
+        <h3>Business Information</h3>
 
-            <p><strong>Business:</strong><br>
-                Trust Factor Immigration Services
-            </p>
-
-            <p><strong>Email:</strong><br>
-                YOUR_EMAIL@example.com
-            </p>
-
-            <p><strong>Phone:</strong><br>
-                YOUR_PHONE_NUMBER
-            </p>
-
-            <p><strong>Location:</strong><br>
-                YOUR_BUSINESS_LOCATION
-            </p>
-
-            <p>
-                Please contact us for information
-                about our services and availability.
-            </p>
-
+        <div class="detail">
+          <strong>Business Name</strong>
+          <span>TFIS – Trust Factor Immigration Services</span>
         </div>
 
-        <div class="contact-form">
-
-            <h3>Send an Inquiry</h3>
-
-            <form id="inquiryForm">
-
-                <input type="text" id="customerName"
-                    placeholder="Your Full Name" required>
-
-                <input type="email" id="customerEmail"
-                    placeholder="Your Email Address" required>
-
-                <input type="tel" id="customerPhone"
-                    placeholder="Your Phone Number">
-
-                <select id="service" required>
-                    <option value="">Select a Service</option>
-                    <option>Visa Assistance</option>
-                    <option>Immigration Documentation</option>
-                    <option>Passport Services</option>
-                    <option>Flight Ticket Booking</option>
-                    <option>Travel Assistance</option>
-                    <option>Other Inquiry</option>
-                </select>
-
-                <textarea id="message"
-                    placeholder="Tell us about your requirements"
-                    required></textarea>
-
-                <button type="submit" class="submit-button">
-                    Submit Inquiry
-                </button>
-
-                <p class="form-note">
-                    Please do not enter passport numbers,
-                    Social Security numbers or sensitive
-                    immigration information in this form.
-                </p>
-
-            </form>
-
+        <div class="detail">
+          <strong>Email Address</strong>
+          <span>YOUR_EMAIL@example.com</span>
         </div>
+
+        <div class="detail">
+          <strong>Contact Number</strong>
+          <span>YOUR_PHONE_NUMBER</span>
+        </div>
+
+        <div class="detail">
+          <strong>Business Location</strong>
+          <span>YOUR_BUSINESS_LOCATION</span>
+        </div>
+
+        <div class="detail">
+          <strong>Working Hours</strong>
+          <span>Contact us for service availability.</span>
+        </div>
+
+        <p style="font-size:13px;color:#697586;">
+          We welcome inquiries regarding visa
+          application assistance, passport services
+          and domestic and international travel bookings.
+        </p>
+
+      </div>
+
+      <div class="form-box">
+
+        <h3>Send Us an Inquiry</h3>
+
+        <form id="contactForm">
+
+          <input
+            type="text"
+            id="name"
+            placeholder="Full Name"
+            required
+          >
+
+          <input
+            type="email"
+            id="email"
+            placeholder="Email Address"
+            required
+          >
+
+          <input
+            type="tel"
+            id="phone"
+            placeholder="Phone Number"
+          >
+
+          <select id="service" required>
+            <option value="">Select Your Service</option>
+            <option>USA B1/B2 Visa Assistance</option>
+            <option>Immigration Documentation</option>
+            <option>New Passport Application</option>
+            <option>Passport Renewal</option>
+            <option>Domestic Flight Booking</option>
+            <option>International Flight Booking</option>
+            <option>Other Services</option>
+          </select>
+
+          <textarea
+            id="message"
+            placeholder="How can we assist you?"
+            required
+          ></textarea>
+
+          <button class="submit-btn" type="submit">
+            Continue Inquiry on WhatsApp
+          </button>
+
+          <p class="form-note">
+            Please do not include passport numbers,
+            Social Security numbers, financial details
+            or other sensitive identity information.
+          </p>
+
+        </form>
+
+      </div>
 
     </div>
-
+  </div>
 </section>
 
 </main>
 
+<!-- FOOTER -->
+
 <footer>
 
-    <div class="footer-brand">
-        TRUST FACTOR IMMIGRATION SERVICES
-    </div>
+  <div class="footer-brand">
+    TFIS – TRUST FACTOR IMMIGRATION SERVICES
+  </div>
 
-    <p>Your Journey Begins With Trust.</p>
+  <p>Your Journey. Our Commitment.</p>
 
-    <div class="footer-links">
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#services">Services</a>
-        <a href="#contact">Contact</a>
-    </div>
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#visa">USA Visa</a>
+    <a href="#contact">Contact</a>
+  </div>
 
-    <div class="disclaimer">
-        Trust Factor Immigration Services is an independent
-        service provider and is not affiliated with any
-        government agency. We provide administrative and
-        travel-related assistance, not legal representation
-        or immigration legal advice. Visa and immigration
-        decisions are made solely by the relevant government
-        authorities. No approval or outcome is guaranteed.
-    </div>
+  <div class="disclaimer">
+    TFIS is an independent visa application assistance,
+    documentation support and travel services provider.
+    TFIS is not a government agency and does not represent
+    any embassy or consulate. Unless separately authorized,
+    TFIS does not provide immigration legal advice or legal
+    representation. Customers are responsible for the
+    accuracy of their application information and must
+    personally review and approve their submissions.
+    All visa and passport decisions are made by the
+    relevant government authorities. No approval,
+    processing time or outcome is guaranteed.
+  </div>
 
-    <p style="margin-top:20px">
-        © 2026 Trust Factor Immigration Services.
-        All Rights Reserved.
-    </p>
+  <div class="copyright">
+    © 2026 TFIS – Trust Factor Immigration Services.
+    All Rights Reserved.
+  </div>
 
 </footer>
 
+<!-- WHATSAPP BUTTON -->
+
+<a
+  class="whatsapp"
+  href="https://wa.me/REPLACE_WITH_WHATSAPP_NUMBER"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Contact us on WhatsApp"
+>◉</a>
+
 <script>
-document.getElementById("inquiryForm").addEventListener("submit", function(e) {
-    e.preventDefault();
+/*
+  IMPORTANT:
+  Replace the WhatsApp placeholder below with your
+  WhatsApp number, including country code, without
+  +, spaces or dashes.
 
-    alert("Thank you for your inquiry. Our online inquiry system is not connected yet. Please contact our business directly by email or phone.");
+  Example format: 14025551234
+*/
 
-});
+const WHATSAPP_NUMBER = "REPLACE_WITH_WHATSAPP_NUMBER";
+
+document.getElementById("contactForm").addEventListener(
+  "submit",
+  function(event) {
+
+    event.preventDefault();
+
+    if (
+      WHATSAPP_NUMBER === "REPLACE_WITH_WHATSAPP_NUMBER" ||
+      !/^[0-9]{8,15}$/.test(WHATSAPP_NUMBER)
+    ) {
+      alert(
+        "Please configure your business WhatsApp number before using this inquiry form."
+      );
+      return;
+    }
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const service = document.getElementById("service").value;
+    const message = document.getElementById("message").value.trim();
+
+    const inquiry =
+      "Hello TFIS - Trust Factor Immigration Services," +
+      "\n\nI would like to enquire about your services." +
+      "\n\nName: " + name +
+      "\nEmail: " + email +
+      "\nPhone: " + phone +
+      "\nService: " + service +
+      "\nMessage: " + message;
+
+    const url =
+      "https://wa.me/" +
+      WHATSAPP_NUMBER +
+      "?text=" +
+      encodeURIComponent(inquiry);
+
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+);
 </script>
 
 </body>
