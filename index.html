@@ -729,14 +729,12 @@ footer {
 
 <!-- HERO -->
 
-<section class="hero" id="home">
+<section class="hero has-slide-copy" id="home">
   <div class="hero-slides" aria-label="Travel and destination images">
-    <img class="hero-slide" src="Welcoming Immigration Services Office.png" alt="" aria-hidden="true">
     <img class="hero-slide is-active" src="Celebrating Immigration Success Together.png" alt="" aria-hidden="true">
-    <img class="hero-slide" src="Trusted Immigration Support Team.png" alt="" aria-hidden="true">
   </div>
 
-  <div class="hero-content" aria-hidden="true">
+  <div class="hero-content">
     <div class="eyebrow">TRUST • GUIDANCE • TRAVEL</div>
     <h1>Your Journey.<br><span>Our Commitment.</span></h1>
     <p>
@@ -1259,23 +1257,6 @@ footer {
 
 const WHATSAPP_NUMBER = "REPLACE_WITH_WHATSAPP_NUMBER";
 
-const heroSlides = document.querySelectorAll(".hero-slide");
-const heroSection = document.querySelector(".hero");
-const heroCopy = document.querySelector(".hero-content");
-if (
-  heroSlides.length > 1 &&
-  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-) {
-  let activeHeroSlide = 0;
-  window.setInterval(function() {
-    heroSlides[activeHeroSlide].classList.remove("is-active");
-    activeHeroSlide = (activeHeroSlide + 1) % heroSlides.length;
-    heroSlides[activeHeroSlide].classList.add("is-active");
-    const showCopy = activeHeroSlide === 1;
-    heroSection.classList.toggle("has-slide-copy", showCopy);
-    heroCopy.setAttribute("aria-hidden", String(!showCopy));
-  }, 5000);
-}
 
 document.getElementById("contactForm").addEventListener(
   "submit",
