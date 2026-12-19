@@ -549,6 +549,22 @@ section { padding: 85px 0; }
   overflow-wrap: anywhere;
 }
 
+.form-box .field {
+  margin-bottom: 14px;
+}
+
+.form-box .field-label {
+  display: block;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.form-box .required-marker {
+  color: #a12622;
+}
+
 .form-box input,
 .form-box select,
 .form-box textarea {
@@ -556,10 +572,29 @@ section { padding: 85px 0; }
   padding: 13px;
   border: 1px solid #d9dfe6;
   border-radius: 5px;
-  margin-bottom: 14px;
+  margin-bottom: 0;
   background: white;
   font-family: inherit;
   font-size: 13px;
+}
+
+.form-box input.is-invalid,
+.form-box select.is-invalid,
+.form-box textarea.is-invalid {
+  border-color: #a12622;
+}
+
+.form-box .contact-grid-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field-error {
+  min-height: 16px;
+  color: #a12622;
+  font-size: 12px;
+  margin-top: 5px;
 }
 
 .form-box textarea {
@@ -711,6 +746,11 @@ footer {
 
 @media(max-width: 600px) {
   .container { width: 90%; }
+
+  .form-box .contact-grid-fields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 
   section { padding: 60px 0; }
 
@@ -1208,64 +1248,59 @@ footer {
 
         <h3>Send Us an Inquiry</h3>
 
-        <form id="contactForm">
+        <form id="contactForm" novalidate>
 
-          <input
-            type="text"
-            id="name" name="name"
-            placeholder="Full Name"
-            minlength="2"
-            maxlength="100"
-            required
-          >
+          <div class="field">
+            <label class="field-label" for="name">Customer Name <span class="required-marker">*</span></label>
+            <input type="text" id="name" name="name" placeholder="Enter your full name" minlength="2" maxlength="100">
+            <div class="field-error" id="nameError"></div>
+          </div>
 
-          <input
-            type="email"
-            id="email" name="email"
-            placeholder="Email Address"
-            maxlength="254"
-            required
-          >
+          <div class="field">
+            <label class="field-label" for="location">Location <span class="required-marker">*</span></label>
+            <input type="text" id="location" name="location" placeholder="Enter your city or country" maxlength="100">
+            <div class="field-error" id="locationError"></div>
+          </div>
 
-          <input
-            type="tel"
-            id="phone" name="phone"
-            placeholder="Phone Number"
-            maxlength="30"
-            required
-          >
+          <div class="contact-grid-fields">
+            <div class="field">
+              <label class="field-label" for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" placeholder="Enter phone number" maxlength="30">
+              <div class="field-error" id="phoneError"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="email">Gmail Address</label>
+              <input type="email" id="email" name="email" placeholder="Enter your Gmail address" maxlength="254">
+              <div class="field-error" id="emailError"></div>
+            </div>
+          </div>
 
           <label class="form-honeypot" aria-hidden="true">
             Leave this field empty
             <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
           </label>
 
-          <select id="service" name="service" required>
-            <option value="">Select Your Service</option>
-            <option>USA B1/B2 Visa Assistance</option>
-            <option>Immigration Documentation</option>
-            <option>New Passport Application</option>
-            <option>Passport Renewal</option>
-            <option>Domestic Flight Booking</option>
-            <option>International Flight Booking</option>
-            <option>Other Services</option>
-          </select>
+          <div class="field">
+            <label class="field-label" for="service">Type of Service <span class="required-marker">*</span></label>
+            <select id="service" name="service">
+              <option value="">Select Your Service</option>
+              <option>USA B1/B2 Visa Assistance</option>
+              <option>Immigration Documentation</option>
+              <option>New Passport Application</option>
+              <option>Passport Renewal</option>
+              <option>Domestic Flight Booking</option>
+              <option>International Flight Booking</option>
+              <option>Other Services</option>
+            </select>
+            <div class="field-error" id="serviceError"></div>
+          </div>
 
-          <input
-            type="text"
-            id="country"
-            name="country"
-            placeholder="Country of Interest"
-            maxlength="100"
-            required
-          >
-
-          <textarea
-            id="message" name="message"
-            placeholder="How can we assist you?"
-            maxlength="5000"
-            required
-          ></textarea>
+          <div class="field">
+            <label class="field-label" for="message">Description of Service <span class="required-marker">*</span></label>
+            <textarea id="message" name="message" placeholder="Please describe the visa or immigration service you are looking for..." maxlength="5000"></textarea>
+            <div class="field-error" id="messageError"></div>
+          </div>
 
           <button class="submit-btn" type="submit">
             Submit Inquiry
@@ -1346,16 +1381,123 @@ const inquiryStatus = document.getElementById("inquiryStatus");
 const originalSubmitLabel = submitButton.textContent.trim();
 let isSubmittingInquiry = false;
 
+const nameInput = document.getElementById("name");
+const locationInput = document.getElementById("location");
+const phoneInput = document.getElementById("phone");
+const emailInput = document.getElementById("email");
+const serviceInput = document.getElementById("service");
+const messageInput = document.getElementById("message");
+
+function setFieldError(field, message) {
+  const input = field === "email" ? emailInput : field === "phone" ? phoneInput :
+    field === "name" ? nameInput : field === "location" ? locationInput :
+    field === "service" ? serviceInput : messageInput;
+  const error = document.getElementById(field + "Error");
+  error.textContent = message;
+  input.classList.toggle("is-invalid", Boolean(message));
+  input.setAttribute("aria-invalid", message ? "true" : "false");
+}
+
+function clearFieldError(field) {
+  setFieldError(field, "");
+}
+
 function setInquiryStatus(message, state) {
   inquiryStatus.textContent = message;
   inquiryStatus.className = "inquiry-status is-visible is-" + state;
 }
 
+function validateName() {
+  const value = nameInput.value.trim();
+  setFieldError("name", value.length < 2 ? "Please enter your customer name." : "");
+  return value.length >= 2;
+}
+
+function validateLocation() {
+  const value = locationInput.value.trim();
+  setFieldError("location", !value ? "Please enter your location." : "");
+  return Boolean(value);
+}
+
+function validateService() {
+  const value = serviceInput.value.trim();
+  setFieldError("service", !value ? "Please select a type of service." : "");
+  return Boolean(value);
+}
+
+function validateMessage() {
+  const value = messageInput.value.trim();
+  setFieldError("message", !value ? "Please describe the service you are looking for." : "");
+  return Boolean(value);
+}
+
+function validateContactMethods() {
+  const phone = phoneInput.value.trim();
+  const email = emailInput.value.trim();
+  const phoneDigits = phone.replace(/\D/g, "");
+  let valid = true;
+
+  if (!phone && !email) {
+    setFieldError("phone", "Please enter a phone number or provide your Gmail address.");
+    setFieldError("email", "Please enter a Gmail address or provide your phone number.");
+    return false;
+  }
+
+  if (phone) {
+    const phoneValid = /^\+?[0-9().\-\s]{7,30}$/.test(phone) && phoneDigits.length >= 7 && phoneDigits.length <= 15;
+    setFieldError("phone", phoneValid ? "" : "Please enter a valid phone number.");
+    valid = phoneValid && valid;
+  } else {
+    clearFieldError("phone");
+  }
+
+  if (email) {
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
+    setFieldError("email", emailValid ? "" : "Please enter a valid Gmail address.");
+    valid = emailValid && valid;
+  } else {
+    clearFieldError("email");
+  }
+
+  return valid;
+}
+
+function validateInquiry() {
+  const nameValid = validateName();
+  const locationValid = validateLocation();
+  const serviceValid = validateService();
+  const messageValid = validateMessage();
+  const contactsValid = validateContactMethods();
+  return nameValid && locationValid && serviceValid && messageValid && contactsValid;
+}
+
+[nameInput, locationInput, serviceInput, messageInput].forEach((input) => {
+  const field = input.id;
+  input.addEventListener("input", () => clearFieldError(field));
+  input.addEventListener("change", () => clearFieldError(field));
+});
+
+[phoneInput, emailInput].forEach((input) => {
+  input.addEventListener("input", () => {
+    const phone = phoneInput.value.trim();
+    const email = emailInput.value.trim();
+    if (phone || email) {
+      clearFieldError("phone");
+      clearFieldError("email");
+    }
+  });
+});
+
 contactForm.addEventListener("submit", async function(event) {
   event.preventDefault();
 
   if (isSubmittingInquiry) return;
-  if (!contactForm.reportValidity()) return;
+  if (!validateInquiry()) {
+    setInquiryStatus("Please correct the highlighted fields.", "error");
+    const firstInvalid = contactForm.querySelector(".is-invalid");
+    if (firstInvalid) firstInvalid.focus();
+    return;
+  }
 
   if (INQUIRY_API_URL.includes("YOUR-WORKER")) {
     setInquiryStatus("Online inquiry submission is not configured yet. Please contact us by phone or email.", "error");
@@ -1365,34 +1507,13 @@ contactForm.addEventListener("submit", async function(event) {
   const formData = new FormData(contactForm);
   const inquiry = {
     fullName: String(formData.get("name") || "").trim(),
+    location: String(formData.get("location") || "").trim(),
     email: String(formData.get("email") || "").trim(),
     phone: String(formData.get("phone") || "").trim(),
     service: String(formData.get("service") || "").trim(),
-    country: String(formData.get("country") || "").trim(),
     message: String(formData.get("message") || "").trim(),
     website: String(formData.get("website") || "").trim()
   };
-
-  if (
-    inquiry.fullName.length < 2 ||
-    !inquiry.email ||
-    !inquiry.phone ||
-    !inquiry.service ||
-    !inquiry.country ||
-    !inquiry.message
-  ) {
-    setInquiryStatus("Please complete all required fields.", "error");
-    return;
-  }
-  const phoneDigits = inquiry.phone.replace(/\D/g, "");
-  if (
-    !/^\+?[0-9().\-\s]{7,30}$/.test(inquiry.phone) ||
-    phoneDigits.length < 7 ||
-    phoneDigits.length > 15
-  ) {
-    setInquiryStatus("Please enter a valid phone number.", "error");
-    return;
-  }
 
   isSubmittingInquiry = true;
   submitButton.disabled = true;
@@ -1415,22 +1536,14 @@ contactForm.addEventListener("submit", async function(event) {
       throw new Error("The inquiry service returned an unreadable response.");
     }
     if (!response.ok || !result || result.success !== true) {
-      throw new Error(
-        result && typeof result.error === "string"
-          ? result.error
-          : "The inquiry could not be delivered. Please try again."
-      );
+      throw new Error(result && typeof result.error === "string" ? result.error : "The inquiry could not be delivered. Please try again.");
     }
 
     contactForm.reset();
+    ["name", "location", "phone", "email", "service", "message"].forEach(clearFieldError);
     setInquiryStatus("Thank you. Your inquiry was sent successfully.", "success");
   } catch (error) {
-    setInquiryStatus(
-      error instanceof Error
-        ? error.message
-        : "We couldn't send your inquiry. Please try again or contact us by phone or email.",
-      "error"
-    );
+    setInquiryStatus(error instanceof Error ? error.message : "We couldn't send your inquiry. Please try again or contact us by phone or email.", "error");
   } finally {
     isSubmittingInquiry = false;
     submitButton.disabled = false;
