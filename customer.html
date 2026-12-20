@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TFIS Customer Portal</title>
+  <style>
+    :root { --navy:#10243d; --gold:#d8b875; --cream:#faf8f3; --muted:#697586; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"DM Sans",Arial,sans-serif; color:#344054; background:var(--cream); }
+    header { background:white; border-bottom:1px solid #e5e9ef; }
+    .header-inner { max-width:1180px; height:82px; margin:auto; padding:0 20px; display:flex; align-items:center; justify-content:space-between; }
+    .brand img { height:58px; }
+    .header-actions a { color:var(--navy); text-decoration:none; font-weight:700; }
+    main { max-width:1180px; margin:auto; padding:48px 20px 80px; }
+    .auth-card, .panel { max-width:480px; margin:40px auto; padding:28px; border-radius:12px; background:white; box-shadow:0 12px 35px rgba(16,36,61,.09); }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; margin-bottom:20px; }
+    .tabs button { border:0; border-bottom:2px solid #e5e9ef; padding:12px; background:white; cursor:pointer; }
+    .tabs button.active { border-color:var(--gold); color:var(--navy); font-weight:700; }
+    .auth-form { display:none; }
+    .auth-form.active { display:grid; gap:12px; }
+    label { font-weight:700; color:var(--navy); }
+    input, textarea, select { width:100%; border:1px solid #d9dfe6; border-radius:6px; padding:11px 12px; font:inherit; }
+    textarea { min-height:110px; resize:vertical; }
+    .primary { border:0; border-radius:6px; padding:12px 16px; background:var(--navy); color:white; font-weight:700; cursor:pointer; }
+    .status { min-height:20px; color:#a12622; }
+    .dashboard { display:none; }
+    .dashboard.active { display:block; }
+    .dashboard-head { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    .dashboard-grid { display:grid; grid-template-columns:300px 1fr; gap:18px; margin-top:24px; }
+    .case-list, .case-detail { background:white; border-radius:12px; box-shadow:0 8px 25px rgba(16,36,61,.08); }
+    .case-list { overflow:hidden; }
+    .case-item { width:100%; border:0; border-bottom:1px solid #edf0f3; padding:14px; background:white; text-align:left; cursor:pointer; }
+    .case-item strong, .case-item span { display:block; }
+    .case-item span { margin-top:4px; color:var(--muted); font-size:13px; }
+    .case-detail { min-height:420px; padding:20px; }
+    .create-form { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+    .create-form textarea { grid-column:1/-1; }
+    .reply-thread { display:grid; gap:10px; max-height:300px; overflow:auto; margin:16px 0; }
+    .reply { max-width:85%; padding:10px 12px; border-radius:10px; background:#eef3f7; }
+    .reply.admin { justify-self:end; background:#e7f8ef; }
+    .reply small { display:block; margin-top:5px; color:var(--muted); }
+    .reply-row { display:flex; gap:8px; }
+    .reply-row input { flex:1; }
+    @media(max-width:800px) { .dashboard-grid { grid-template-columns:1fr; } .create-form { grid-template-columns:1fr; } .create-form textarea { grid-column:auto; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="index.html"><img src="Trust Factor Immigration Services Logo.png" alt="TFIS"></a>
+      <div class="header-actions"><a href="index.html">Back to website</a></div>
+    </div>
+  </header>
+  <main>
+    <section class="auth-card" id="authView">
+      <div class="tabs">
+        <button id="loginTab" class="active" type="button">Sign In</button>
+        <button id="signupTab" type="button">Create Account</button>
+      </div>
+      <form class="auth-form active" id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" maxlength="254" required>
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" minlength="8" maxlength="128" required>
+        <button class="primary" type="submit">Sign In</button>
+        <p class="status" id="loginStatus"></p>
+      </form>
+      <form class="auth-form" id="signupForm">
+        <label for="signupName">Full Name</label>
+        <input id="signupName" type="text" minlength="2" maxlength="100" required>
+        <label for="signupEmail">Email</label>
+        <input id="signupEmail" type="email" maxlength="254" required>
+        <label for="signupPassword">Password</label>
+        <input id="signupPassword" type="password" minlength="8" maxlength="128" required>
+        <button class="primary" type="submit">Create Account</button>
+        <p class="status" id="signupStatus"></p>
+      </form>
+    </section>
+
+    <section class="dashboard" id="dashboard">
+      <div class="dashboard-head">
+        <div><h1>My Service Cases</h1><p id="customerName"></p></div>
+        <button class="primary" id="logoutButton" type="button">Sign Out</button>
+      </div>
+      <form class="case-list create-form" id="createCaseForm">
+        <select id="caseService" required>
+          <option value="">Select service</option>
+          <option>USA B1/B2 Visa Assistance</option>
+          <option>Immigration Documentation</option>
+          <option>New Passport Application</option>
+          <option>Passport Renewal</option>
+          <option>Domestic Flight Booking</option>
+          <option>International Flight Booking</option>
+          <option>Other Services</option>
+        </select>
+        <input id="caseSubject" type="text" minlength="3" maxlength="150" placeholder="Case subject" required>
+        <textarea id="caseDescription" minlength="10" maxlength="5000" placeholder="Describe what you need help with" required></textarea>
+        <button class="primary" type="submit">Create Case</button>
+      </form>
+      <div class="dashboard-grid">
+        <div class="case-list" id="caseList"></div>
+        <div class="case-detail" id="caseDetail"><p>Select a case to view its conversation.</p></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const API = "https://tfis-inquiry-proxy.trustfactorimmigrationservices.workers.dev";
+    let token = localStorage.getItem("tfis_customer_token") || "";
+    let selectedCaseId = null;
+    const authView = document.getElementById("authView");
+    const dashboard = document.getElementById("dashboard");
+
+    function authHeaders() { return { "Content-Type":"application/json", "Authorization":"Bearer " + token }; }
+    async function api(path, options = {}) {
+      const response = await fetch(API + path, options);
+      const result = await response.json();
+      if (!response.ok || result.success === false) throw new Error(result.error || "Request failed.");
+      return result;
+    }
+    function showDashboard(customer) {
+      authView.style.display = "none";
+      dashboard.classList.add("active");
+      document.getElementById("customerName").textContent = customer.name + " - " + customer.email;
+      loadCases();
+    }
+    async function authenticate(path, payload, statusId) {
+      try {
+        const result = await api(path, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+        token = result.token;
+        localStorage.setItem("tfis_customer_token", token);
+        showDashboard(result.customer);
+      } catch (error) {
+        document.getElementById(statusId).textContent = error.message;
+      }
+    }
+    document.getElementById("loginTab").onclick = () => {
+      loginTab.classList.add("active"); signupTab.classList.remove("active");
+      loginForm.classList.add("active"); signupForm.classList.remove("active");
+    };
+    document.getElementById("signupTab").onclick = () => {
+      signupTab.classList.add("active"); loginTab.classList.remove("active");
+      signupForm.classList.add("active"); loginForm.classList.remove("active");
+    };
+    loginForm.onsubmit = event => { event.preventDefault(); authenticate("/portal/login", { email:loginEmail.value.trim(), password:loginPassword.value }, "loginStatus"); };
+    signupForm.onsubmit = event => { event.preventDefault(); authenticate("/portal/signup", { name:signupName.value.trim(), email:signupEmail.value.trim(), password:signupPassword.value }, "signupStatus"); };
+    logoutButton.onclick = async () => {
+      try { await api("/portal/logout", { method:"POST", headers:authHeaders() }); } catch (_) {}
+      token = ""; localStorage.removeItem("tfis_customer_token");
+      location.reload();
+    };
+    createCaseForm.onsubmit = async event => {
+      event.preventDefault();
+      try {
+        await api("/portal/cases", { method:"POST", headers:authHeaders(), body:JSON.stringify({ service:caseService.value, subject:caseSubject.value.trim(), description:caseDescription.value.trim() }) });
+        createCaseForm.reset(); await loadCases();
+      } catch (error) { alert(error.message); }
+    };
+    async function loadCases() {
+      try {
+        const result = await api("/portal/cases", { headers:authHeaders() });
+        const list = document.getElementById("caseList");
+        list.innerHTML = result.cases.length ? "" : "<p style='padding:14px'>No cases yet.</p>";
+        result.cases.forEach(item => {
+          const button = document.createElement("button");
+          button.className = "case-item";
+          button.innerHTML = "<strong>" + escapeHtml(item.reference) + "</strong><span>" + escapeHtml(item.subject) + " - " + escapeHtml(item.status) + "</span>";
+          button.onclick = () => openCase(item.id);
+          list.appendChild(button);
+        });
+      } catch (error) { alert(error.message); }
+    }
+    async function openCase(id) {
+      selectedCaseId = id;
+      const result = await api("/portal/cases/" + id, { headers:authHeaders() });
+      const detail = document.getElementById("caseDetail");
+      detail.innerHTML = "<h2>" + escapeHtml(result.case.reference) + "</h2><p><strong>" + escapeHtml(result.case.subject) + "</strong><br>" + escapeHtml(result.case.service) + " - " + escapeHtml(result.case.status) + "</p><div class='reply-thread' id='replyThread'></div><div class='reply-row'><input id='caseReply' maxlength='5000' placeholder='Write a reply...'><button class='primary' id='replyButton' type='button'>Send</button></div>";
+      const thread = document.getElementById("replyThread");
+      result.replies.forEach(reply => {
+        const div = document.createElement("div");
+        div.className = "reply " + (reply.author_role === "admin" ? "admin" : "");
+        div.innerHTML = "<div>" + escapeHtml(reply.message) + "</div><small>" + escapeHtml(reply.author_name) + "</small>";
+        thread.appendChild(div);
+      });
+      thread.scrollTop = thread.scrollHeight;
+      replyButton.onclick = async () => {
+        const message = caseReply.value.trim();
+        if (!message) return;
+        await api("/portal/cases/" + id + "/reply", { method:"POST", headers:authHeaders(), body:JSON.stringify({message}) });
+        caseReply.value = ""; openCase(id);
+      };
+    }
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value == null ? "" : String(value);
+      return div.innerHTML;
+    }
+    if (token) {
+      api("/portal/me", { headers:authHeaders() }).then(result => showDashboard(result.customer)).catch(() => {
+        token = ""; localStorage.removeItem("tfis_customer_token");
+      });
+    }
+  </script>
+</body>
+</html>

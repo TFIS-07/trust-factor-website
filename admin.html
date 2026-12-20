@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TFIS Admin - Service Cases</title>
+  <style>
+    :root { --navy:#10243d; --gold:#d8b875; --muted:#697586; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"DM Sans",Arial,sans-serif; background:#f4f6f8; color:#344054; }
+    header { height:76px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; background:white; border-bottom:1px solid #e5e9ef; }
+    header img { height:50px; }
+    main { max-width:1180px; margin:auto; padding:32px 20px 60px; }
+    .login { max-width:420px; margin:80px auto; padding:28px; background:white; border-radius:12px; box-shadow:0 12px 35px rgba(16,36,61,.09); display:grid; gap:12px; }
+    input, select, textarea { width:100%; border:1px solid #d9dfe6; border-radius:6px; padding:11px 12px; font:inherit; }
+    textarea { min-height:100px; resize:vertical; }
+    button { border:0; border-radius:6px; padding:11px 14px; background:var(--navy); color:white; font-weight:700; cursor:pointer; }
+    .status { min-height:20px; color:#a12622; }
+    .dashboard { display:none; }
+    .dashboard.active { display:block; }
+    .dashboard-head { display:flex; align-items:center; justify-content:space-between; }
+    .grid { display:grid; grid-template-columns:340px 1fr; gap:18px; margin-top:20px; }
+    .list, .detail { background:white; border-radius:12px; box-shadow:0 8px 25px rgba(16,36,61,.08); }
+    .list { overflow:hidden; }
+    .case { width:100%; border:0; border-bottom:1px solid #edf0f3; padding:14px; background:white; text-align:left; color:#344054; }
+    .case strong, .case span { display:block; }
+    .case span { margin-top:4px; color:var(--muted); font-size:13px; }
+    .detail { min-height:460px; padding:20px; }
+    .thread { display:grid; gap:10px; max-height:320px; overflow:auto; margin:16px 0; }
+    .reply { max-width:85%; padding:10px 12px; border-radius:10px; background:#eef3f7; }
+    .reply.admin { justify-self:end; background:#e7f8ef; }
+    .reply small { display:block; margin-top:5px; color:var(--muted); }
+    .reply-tools { display:grid; gap:8px; }
+    .reply-row { display:flex; gap:8px; }
+    .reply-row textarea { flex:1; }
+    @media(max-width:800px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html"><img src="Trust Factor Immigration Services Logo.png" alt="TFIS"></a>
+    <strong>Admin Support Console</strong>
+  </header>
+  <main>
+    <form class="login" id="loginForm">
+      <h1>Admin Sign In</h1>
+      <input id="adminEmail" type="email" placeholder="Admin email" required>
+      <input id="adminPassword" type="password" placeholder="Password" required>
+      <button type="submit">Sign In</button>
+      <p class="status" id="loginStatus"></p>
+    </form>
+    <section class="dashboard" id="dashboard">
+      <div class="dashboard-head"><h1>Service Requests</h1><button id="logoutButton" type="button">Sign Out</button></div>
+      <div class="grid">
+        <div class="list" id="caseList"></div>
+        <div class="detail" id="caseDetail"><p>Select a service request.</p></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const API = "https://tfis-inquiry-proxy.trustfactorimmigrationservices.workers.dev";
+    let token = localStorage.getItem("tfis_admin_token") || "";
+    function headers() { return { "Content-Type":"application/json", "Authorization":"Bearer " + token }; }
+    async function api(path, options={}) {
+      const response = await fetch(API + path, options);
+      const result = await response.json();
+      if (!response.ok || result.success === false) throw new Error(result.error || "Request failed.");
+      return result;
+    }
+    loginForm.onsubmit = async event => {
+      event.preventDefault();
+      try {
+        const result = await api("/admin/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:adminEmail.value.trim(),password:adminPassword.value}) });
+        token = result.token; localStorage.setItem("tfis_admin_token", token); showDashboard();
+      } catch (error) { loginStatus.textContent = error.message; }
+    };
+    logoutButton.onclick = async () => {
+      try { await api("/portal/logout", { method:"POST", headers:headers() }); } catch (_) {}
+      token = ""; localStorage.removeItem("tfis_admin_token"); location.reload();
+    };
+    async function showDashboard() {
+      loginForm.style.display = "none";
+      dashboard.classList.add("active");
+      loadCases();
+    }
+    async function loadCases() {
+      try {
+        const result = await api("/admin/cases", { headers:headers() });
+        const list = caseList;
+        list.innerHTML = "";
+        if (!result.cases.length) { list.innerHTML = "<p style='padding:14px'>No service requests yet.</p>"; return; }
+        result.cases.forEach(item => {
+          const button = document.createElement("button");
+          button.className = "case";
+          button.innerHTML = "<strong>" + escapeHtml(item.reference) + " - " + escapeHtml(item.status) + "</strong><span>" + escapeHtml(item.customer_name) + " - " + escapeHtml(item.subject) + "</span>";
+          button.onclick = () => openCase(item.id);
+          list.appendChild(button);
+        });
+      } catch (error) { alert(error.message); }
+    }
+    async function openCase(id) {
+      const result = await api("/admin/cases/" + id, { headers:headers() });
+      const detail = caseDetail;
+      detail.innerHTML = "<h2>" + escapeHtml(result.case.reference) + "</h2><p><strong>" + escapeHtml(result.case.customer_name) + "</strong><br>" + escapeHtml(result.case.customer_email) + "<br>" + escapeHtml(result.case.subject) + "</p><div class='reply-tools'><select id='statusSelect'><option>Open</option><option>In Progress</option><option>Waiting on Customer</option><option>Resolved</option><option>Closed</option></select><div class='thread' id='thread'></div><div class='reply-row'><textarea id='adminReply' maxlength='5000' placeholder='Write a response...'></textarea><button id='sendReply' type='button'>Send</button></div></div>";
+      statusSelect.value = result.case.status;
+      statusSelect.onchange = async () => {
+        await api("/admin/cases/" + id + "/status", { method:"POST", headers:headers(), body:JSON.stringify({status:statusSelect.value}) });
+        loadCases();
+      };
+      const thread = document.getElementById("thread");
+      result.replies.forEach(reply => {
+        const div = document.createElement("div");
+        div.className = "reply " + (reply.author_role === "admin" ? "admin" : "");
+        div.innerHTML = "<div>" + escapeHtml(reply.message) + "</div><small>" + escapeHtml(reply.author_name) + "</small>";
+        thread.appendChild(div);
+      });
+      thread.scrollTop = thread.scrollHeight;
+      sendReply.onclick = async () => {
+        const message = adminReply.value.trim();
+        if (!message) return;
+        await api("/admin/cases/" + id + "/reply", { method:"POST", headers:headers(), body:JSON.stringify({message}) });
+        adminReply.value = ""; openCase(id); loadCases();
+      };
+    }
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value == null ? "" : String(value);
+      return div.innerHTML;
+    }
+    if (token) showDashboard();
+  </script>
+</body>
+</html>

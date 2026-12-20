@@ -5,6 +5,22 @@ through a Cloudflare Worker to a Google Apps Script web app. Apps Script sends
 the notification email with `MailApp`; no Gmail credentials or Apps Script
 deployment URL are included in the website source.
 
+## Customer portal setup
+
+The customer portal uses Cloudflare D1 for accounts, service cases, replies,
+sessions, and newsletter subscriptions.
+
+1. Create a D1 database named `tfis-customer-portal`.
+2. Run `npx wrangler d1 migrations apply tfis-customer-portal`.
+3. Bind the database to the Worker as `DB`.
+4. Add `ADMIN_EMAIL` and `ADMIN_PASSWORD` secrets to the Worker.
+5. Replace `REPLACE_WITH_D1_DATABASE_ID` in `worker/wrangler.toml` with the
+   database ID from Cloudflare.
+
+Customer sign-up and sign-in are available at `customer.html`. The support
+team can open `admin.html`, sign in with `ADMIN_EMAIL` and `ADMIN_PASSWORD`,
+view cases, change statuses, and reply to customers.
+
 ## Inquiry delivery setup
 
 The public contact email shown on the site,

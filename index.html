@@ -706,6 +706,63 @@ footer {
   font-size: 12px;
 }
 
+.subscription-section {
+  background: var(--cream);
+}
+
+.subscription-grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 520px);
+  align-items: center;
+  gap: 48px;
+}
+
+.subscription-copy h2 {
+  margin: 8px 0 12px;
+  color: var(--navy);
+}
+
+.subscription-copy p {
+  color: var(--muted);
+}
+
+.subscription-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 12px 35px rgba(16,36,61,.09);
+}
+
+.subscription-form input {
+  min-width: 0;
+  height: 44px;
+  border: 1px solid #d9dfe6;
+  border-radius: 6px;
+  padding: 0 12px;
+  font: inherit;
+}
+
+.subscription-form button {
+  border: 0;
+  border-radius: 6px;
+  padding: 0 18px;
+  background: var(--navy);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.subscription-status {
+  grid-column: 1 / -1;
+  min-height: 18px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 /* WHATSAPP */
 
 .whatsapp-widget {
@@ -818,6 +875,15 @@ footer {
 /* MOBILE */
 
 @media(max-width: 900px) {
+  .subscription-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .subscription-form {
+    grid-template-columns: 1fr;
+  }
+
   .header-inner {
     flex-direction: column;
     padding: 15px 0;
@@ -936,6 +1002,7 @@ footer {
       <a href="#about">About Us</a>
       <a href="#services">Our Services</a>
       <a href="#visa">USA Visa</a>
+      <a href="customer.html">Customer Portal</a>
       <a href="#contact" class="nav-cta">Contact Us</a>
     </nav>
 
@@ -1294,6 +1361,26 @@ footer {
   </div>
 </section>
 
+<!-- CUSTOMER PORTAL -->
+
+<section class="subscription-section" id="customer">
+  <div class="container subscription-grid">
+    <div class="subscription-copy">
+      <div class="section-label">CUSTOMER PORTAL</div>
+      <h2>Create an account and track your service requests</h2>
+      <p>Subscribe for updates, open service cases, and continue conversations with the TFIS support team.</p>
+      <a href="customer.html" class="btn btn-gold">Create Customer Account</a>
+    </div>
+
+    <form class="subscription-form" id="subscriptionForm">
+      <input id="subscriberName" name="name" type="text" maxlength="100" placeholder="Your name" aria-label="Your name" required>
+      <input id="subscriberEmail" name="email" type="email" maxlength="254" placeholder="Email address" aria-label="Email address" required>
+      <button type="submit">Subscribe</button>
+      <p class="subscription-status" id="subscriptionStatus" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
 <!-- CONTACT -->
 
 <section class="contact" id="contact">
@@ -1637,6 +1724,33 @@ whatsappInput.addEventListener("keydown", event => {
   if (event.key === "Enter") {
     event.preventDefault();
     sendWhatsAppMessage();
+  }
+});
+
+const subscriptionForm = document.getElementById("subscriptionForm");
+const subscriptionStatus = document.getElementById("subscriptionStatus");
+subscriptionForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  subscriptionStatus.textContent = "Subscribing...";
+  const submitButton = subscriptionForm.querySelector("button");
+  submitButton.disabled = true;
+  try {
+    const response = await fetch(INQUIRY_API_URL.replace(/\/inquiry$/, "/subscribe"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("subscriberName").value.trim(),
+        email: document.getElementById("subscriberEmail").value.trim()
+      })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || "Subscription could not be completed.");
+    subscriptionForm.reset();
+    subscriptionStatus.textContent = "Thank you. You are subscribed.";
+  } catch (error) {
+    subscriptionStatus.textContent = error instanceof Error ? error.message : "Subscription could not be completed.";
+  } finally {
+    submitButton.disabled = false;
   }
 });
 
