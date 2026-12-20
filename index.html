@@ -600,92 +600,6 @@ section { padding: 85px 0; }
   font-size: 11px;
 }
 
-.location-autocomplete {
-  position: relative;
-}
-
-.location-dropdown {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
-  z-index: 20;
-  background: white;
-  border: 1px solid #d9dfe6;
-  border-radius: 5px;
-  box-shadow: 0 8px 20px rgba(16, 36, 61, .15);
-  max-height: 280px;
-  overflow-y: auto;
-}
-
-.location-dropdown[hidden],
-.places-attribution[hidden] {
-  display: none;
-}
-
-.location-suggestions {
-  margin: 0;
-  padding: 5px 0;
-  list-style: none;
-}
-
-.location-suggestions li {
-  margin: 0;
-}
-
-.location-suggestions button {
-  display: block;
-  width: 100%;
-  padding: 10px 13px;
-  border: 0;
-  background: white;
-  color: var(--navy);
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-
-.location-suggestions button:hover,
-.location-suggestions button[aria-selected="true"] {
-  background: #f2f5f8;
-}
-
-.location-suggestion-primary {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.location-suggestion-secondary {
-  display: block;
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.places-attribution {
-  display: flex;
-  justify-content: flex-end;
-  padding: 7px 10px 4px;
-  border-top: 1px solid #e8ebef;
-}
-
-.places-attribution img {
-  display: block;
-  width: 120px;
-  height: 14px;
-}
-
-.location-status {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 5px;
-}
-
-.location-status:empty {
-  display: none;
-}
-
 .field-error {
   min-height: 16px;
   color: #a12622;
@@ -1358,43 +1272,6 @@ footer {
           </div>
 
           <div class="field">
-            <label class="field-label" for="location">Location <span class="required-marker">*</span></label>
-            <div class="location-autocomplete">
-              <input
-                type="text"
-                id="location"
-                name="location"
-                placeholder="Enter your city or country"
-                maxlength="300"
-                autocomplete="off"
-                role="combobox"
-                aria-autocomplete="list"
-                aria-expanded="false"
-                aria-controls="locationSuggestions"
-                aria-describedby="locationError locationStatus"
-              >
-              <div id="locationDropdown" class="location-dropdown" hidden>
-                <ul id="locationSuggestions" class="location-suggestions" role="listbox"></ul>
-                <div id="placesAttribution" class="places-attribution" hidden>
-                  <img
-                    src="https://maps.gstatic.com/mapfiles/api-3/images/powered-by-google-on-white3.png"
-                    alt="Powered by Google"
-                    width="120"
-                    height="14"
-                  >
-                </div>
-              </div>
-            </div>
-            <input type="hidden" id="placeId" name="placeId">
-            <input type="hidden" id="locationCountry" name="locationCountry">
-            <input type="hidden" id="locationCity" name="locationCity">
-            <input type="hidden" id="locationState" name="locationState">
-            <input type="hidden" id="locationPostalCode" name="locationPostalCode">
-            <div class="field-error" id="locationError"></div>
-            <div id="locationStatus" class="location-status" role="status" aria-live="polite"></div>
-          </div>
-
-          <div class="field">
             <div class="field-label">Phone Number <span class="required-marker">*</span></div>
             <div class="phone-fields">
               <div>
@@ -1598,8 +1475,6 @@ footer {
 
 <script>
 const INQUIRY_API_URL = "https://tfis-inquiry-proxy.trustfactorimmigrationservices.workers.dev/inquiry";
-const PLACES_AUTOCOMPLETE_URL = INQUIRY_API_URL.replace(/\/inquiry$/, "/places/autocomplete");
-const PLACES_DETAILS_URL = INQUIRY_API_URL.replace(/\/inquiry$/, "/places/details");
 const contactForm = document.getElementById("contactForm");
 const submitButton = contactForm.querySelector(".submit-btn");
 const inquiryStatus = document.getElementById("inquiryStatus");
@@ -1607,36 +1482,16 @@ const originalSubmitLabel = submitButton.textContent.trim();
 let isSubmittingInquiry = false;
 
 const nameInput = document.getElementById("name");
-const locationInput = document.getElementById("location");
-const locationDropdown = document.getElementById("locationDropdown");
-const locationSuggestions = document.getElementById("locationSuggestions");
-const placesAttribution = document.getElementById("placesAttribution");
-const locationStatus = document.getElementById("locationStatus");
-const placeIdInput = document.getElementById("placeId");
-const locationCountryInput = document.getElementById("locationCountry");
-const locationCityInput = document.getElementById("locationCity");
-const locationStateInput = document.getElementById("locationState");
-const locationPostalCodeInput = document.getElementById("locationPostalCode");
 const countryCodeInput = document.getElementById("countryCode");
 const phoneInput = document.getElementById("phone");
 const emailInput = document.getElementById("email");
 const serviceInput = document.getElementById("service");
 const messageInput = document.getElementById("message");
 let hasAttemptedSubmit = false;
-let selectedPlace = null;
-let placesSessionToken = createPlacesSessionToken();
-let autocompleteTimer = null;
-let autocompleteController = null;
-let detailsController = null;
-let autocompleteRequestId = 0;
-let detailsRequestId = 0;
-let activeSuggestionIndex = -1;
-let currentSuggestions = [];
 
 function setFieldError(field, message) {
   const input = field === "email" ? emailInput : field === "phone" ? phoneInput :
-    field === "name" ? nameInput : field === "location" ? locationInput :
-    field === "service" ? serviceInput : messageInput;
+    field === "name" ? nameInput : field === "service" ? serviceInput : messageInput;
   const error = document.getElementById(field + "Error");
   error.textContent = message;
   input.classList.toggle("is-invalid", Boolean(message));
@@ -1660,232 +1515,6 @@ function validateName() {
   const value = nameInput.value.trim();
   setFieldError("name", value.length < 2 ? "Please enter your name." : "");
   return value.length >= 2;
-}
-
-function validateLocation() {
-  const value = locationInput.value.trim();
-  const isSelected = Boolean(
-    selectedPlace &&
-    selectedPlace.placeId === placeIdInput.value &&
-    selectedPlace.formattedAddress === value
-  );
-  setFieldError(
-    "location",
-    !value
-      ? "Please select your location."
-      : isSelected
-        ? ""
-        : "Please select a valid location from the Google Maps suggestions."
-  );
-  return isSelected;
-}
-
-function createPlacesSessionToken() {
-  if (window.crypto && typeof window.crypto.randomUUID === "function") {
-    return window.crypto.randomUUID();
-  }
-  return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
-}
-
-function clearSelectedPlace() {
-  selectedPlace = null;
-  placeIdInput.value = "";
-  locationCountryInput.value = "";
-  locationCityInput.value = "";
-  locationStateInput.value = "";
-  locationPostalCodeInput.value = "";
-}
-
-function hideLocationSuggestions() {
-  locationDropdown.hidden = true;
-  locationSuggestions.replaceChildren();
-  placesAttribution.hidden = true;
-  locationInput.setAttribute("aria-expanded", "false");
-  locationInput.removeAttribute("aria-activedescendant");
-  activeSuggestionIndex = -1;
-  currentSuggestions = [];
-}
-
-function showLocationMessage(message, includeAttribution = false) {
-  locationSuggestions.replaceChildren();
-  const item = document.createElement("li");
-  item.className = "location-suggestion-message";
-  item.setAttribute("role", "presentation");
-  item.textContent = message;
-  locationSuggestions.append(item);
-  locationDropdown.hidden = false;
-  placesAttribution.hidden = !includeAttribution;
-  locationInput.setAttribute("aria-expanded", "true");
-  locationInput.removeAttribute("aria-activedescendant");
-  activeSuggestionIndex = -1;
-  currentSuggestions = [];
-}
-
-async function readPlacesResponse(response) {
-  try {
-    return await response.json();
-  } catch (error) {
-    return null;
-  }
-}
-
-function renderLocationSuggestions(suggestions) {
-  currentSuggestions = suggestions;
-  locationSuggestions.replaceChildren();
-  if (!suggestions.length) {
-    showLocationMessage("No matching locations found.", true);
-    return;
-  }
-
-  suggestions.forEach((suggestion, index) => {
-    const item = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.id = "locationSuggestion" + index;
-    button.setAttribute("role", "option");
-    button.setAttribute("aria-selected", "false");
-
-    const primary = document.createElement("span");
-    primary.className = "location-suggestion-primary";
-    primary.textContent = suggestion.primaryText;
-    button.append(primary);
-    if (suggestion.secondaryText) {
-      const secondary = document.createElement("span");
-      secondary.className = "location-suggestion-secondary";
-      secondary.textContent = suggestion.secondaryText;
-      button.append(secondary);
-    }
-
-    button.addEventListener("mousedown", event => event.preventDefault());
-    button.addEventListener("click", () => selectLocationSuggestion(suggestion));
-    item.append(button);
-    locationSuggestions.append(item);
-  });
-
-  locationDropdown.hidden = false;
-  placesAttribution.hidden = false;
-  locationInput.setAttribute("aria-expanded", "true");
-  locationInput.removeAttribute("aria-activedescendant");
-  activeSuggestionIndex = -1;
-}
-
-function setActiveLocationSuggestion(index) {
-  const options = locationSuggestions.querySelectorAll('[role="option"]');
-  if (!options.length) return;
-  activeSuggestionIndex = (index + options.length) % options.length;
-  options.forEach((option, optionIndex) => {
-    option.setAttribute("aria-selected", optionIndex === activeSuggestionIndex ? "true" : "false");
-  });
-  const activeOption = options[activeSuggestionIndex];
-  locationInput.setAttribute("aria-activedescendant", activeOption.id);
-  activeOption.scrollIntoView({ block: "nearest" });
-}
-
-async function fetchLocationSuggestions(query) {
-  const requestId = ++autocompleteRequestId;
-  autocompleteController = new AbortController();
-  locationStatus.textContent = "Searching Google Maps...";
-
-  try {
-    const response = await fetch(PLACES_AUTOCOMPLETE_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: autocompleteController.signal,
-      body: JSON.stringify({ input: query, sessionToken: placesSessionToken })
-    });
-    const result = await readPlacesResponse(response);
-    if (requestId !== autocompleteRequestId) return;
-    if (!response.ok || !result || !Array.isArray(result.suggestions)) {
-      throw new Error(result && typeof result.error === "string"
-        ? result.error
-        : "Location suggestions could not be loaded. Please try again.");
-    }
-
-    locationStatus.textContent = "";
-    renderLocationSuggestions(result.suggestions);
-  } catch (error) {
-    if (error && error.name === "AbortError") return;
-    if (requestId !== autocompleteRequestId) return;
-    locationStatus.textContent = error instanceof Error && error.name !== "TypeError"
-      ? error.message
-      : "Location suggestions could not be loaded. Check your connection and try again.";
-    hideLocationSuggestions();
-  }
-}
-
-function handleLocationInput() {
-  clearSelectedPlace();
-  if (detailsController) detailsController.abort();
-  locationInput.removeAttribute("aria-busy");
-  detailsRequestId += 1;
-  if (autocompleteTimer) window.clearTimeout(autocompleteTimer);
-  if (autocompleteController) autocompleteController.abort();
-  autocompleteRequestId += 1;
-  hideLocationSuggestions();
-  locationStatus.textContent = "";
-
-  if (hasAttemptedSubmit || document.getElementById("locationError").textContent) {
-    validateLocation();
-  }
-  const query = locationInput.value.trim();
-  if (query.length < 2) {
-    if (!query) placesSessionToken = createPlacesSessionToken();
-    return;
-  }
-
-  locationStatus.textContent = "Searching Google Maps...";
-  autocompleteTimer = window.setTimeout(() => {
-    fetchLocationSuggestions(query);
-  }, 250);
-}
-
-async function selectLocationSuggestion(suggestion) {
-  if (detailsController) detailsController.abort();
-  const requestId = ++detailsRequestId;
-  detailsController = new AbortController();
-  const sessionToken = placesSessionToken;
-  hideLocationSuggestions();
-  locationStatus.textContent = "Loading selected location...";
-  locationInput.setAttribute("aria-busy", "true");
-
-  try {
-    const response = await fetch(PLACES_DETAILS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: detailsController.signal,
-      body: JSON.stringify({ placeId: suggestion.placeId, sessionToken })
-    });
-    const result = await readPlacesResponse(response);
-    if (requestId !== detailsRequestId) return;
-    if (!response.ok || !result || !result.placeId || !result.formattedAddress) {
-      throw new Error(result && typeof result.error === "string"
-        ? result.error
-        : "The selected location could not be loaded. Please choose another suggestion.");
-    }
-
-    selectedPlace = result;
-    locationInput.value = result.formattedAddress;
-    placeIdInput.value = result.placeId;
-    locationCountryInput.value = result.country || "";
-    locationCityInput.value = result.city || "";
-    locationStateInput.value = result.state || "";
-    locationPostalCodeInput.value = result.postalCode || "";
-    placesSessionToken = createPlacesSessionToken();
-    locationStatus.textContent = "";
-    hideLocationSuggestions();
-    validateLocation();
-  } catch (error) {
-    if (error && error.name === "AbortError") return;
-    if (requestId !== detailsRequestId) return;
-    locationStatus.textContent = error instanceof Error && error.name !== "TypeError"
-      ? error.message
-      : "The selected location could not be loaded. Check your connection and try again.";
-    hideLocationSuggestions();
-  } finally {
-    if (requestId === detailsRequestId) {
-      locationInput.removeAttribute("aria-busy");
-    }
-  }
 }
 
 function validateService() {
@@ -1933,17 +1562,15 @@ function validateContactMethods() {
 
 function validateInquiry() {
   const nameValid = validateName();
-  const locationValid = validateLocation();
   const serviceValid = validateService();
   const messageValid = validateMessage();
   const contactsValid = validateContactMethods();
-  return nameValid && locationValid && serviceValid && messageValid && contactsValid;
+  return nameValid && serviceValid && messageValid && contactsValid;
 }
 
-[nameInput, locationInput, serviceInput, messageInput].forEach((input) => {
+[nameInput, serviceInput, messageInput].forEach((input) => {
   const validators = {
     name: validateName,
-    location: validateLocation,
     service: validateService,
     message: validateMessage
   };
@@ -1954,27 +1581,6 @@ function validateInquiry() {
   input.addEventListener("change", () => {
     if (hasAttemptedSubmit) validate();
   });
-});
-
-locationInput.addEventListener("input", handleLocationInput);
-locationInput.addEventListener("blur", () => {
-  if (locationInput.value.trim() && !selectedPlace) {
-    setFieldError("location", "Please select a valid location from the Google Maps suggestions.");
-  }
-});
-locationInput.addEventListener("keydown", event => {
-  if (event.key === "ArrowDown" && currentSuggestions.length) {
-    event.preventDefault();
-    setActiveLocationSuggestion(activeSuggestionIndex + 1);
-  } else if (event.key === "ArrowUp" && currentSuggestions.length) {
-    event.preventDefault();
-    setActiveLocationSuggestion(activeSuggestionIndex - 1);
-  } else if (event.key === "Enter" && activeSuggestionIndex >= 0) {
-    event.preventDefault();
-    selectLocationSuggestion(currentSuggestions[activeSuggestionIndex]);
-  } else if (event.key === "Escape") {
-    hideLocationSuggestions();
-  }
 });
 
 [countryCodeInput, phoneInput, emailInput].forEach((input) => {
@@ -2008,12 +1614,6 @@ contactForm.addEventListener("submit", async function(event) {
   const phoneCountryCode = String(formData.get("countryCode") || "");
   const inquiry = {
     fullName: String(formData.get("name") || "").trim(),
-    location: String(formData.get("location") || "").trim(),
-    placeId: String(formData.get("placeId") || "").trim(),
-    locationCountry: String(formData.get("locationCountry") || "").trim(),
-    locationCity: String(formData.get("locationCity") || "").trim(),
-    locationState: String(formData.get("locationState") || "").trim(),
-    locationPostalCode: String(formData.get("locationPostalCode") || "").trim(),
     email: String(formData.get("email") || "").trim(),
     phone: phoneNumber && phoneCountryCode
       ? phoneCountryCode + " " + phoneNumber
@@ -2048,11 +1648,8 @@ contactForm.addEventListener("submit", async function(event) {
     }
 
     contactForm.reset();
-    clearSelectedPlace();
-    hideLocationSuggestions();
-    locationStatus.textContent = "";
     hasAttemptedSubmit = false;
-    ["name", "location", "phone", "email", "service", "message"].forEach(clearFieldError);
+    ["name", "phone", "email", "service", "message"].forEach(clearFieldError);
     setInquiryStatus("Thank you. Your inquiry was sent successfully.", "success");
   } catch (error) {
     setInquiryStatus(error instanceof Error ? error.message : "We couldn't send your inquiry. Please try again or contact us by phone or email.", "error");
