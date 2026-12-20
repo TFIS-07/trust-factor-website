@@ -708,11 +708,102 @@ footer {
 
 /* WHATSAPP */
 
-.whatsapp {
+.whatsapp-widget {
   position: fixed;
-  bottom: 22px;
   right: 22px;
+  bottom: 22px;
   z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.whatsapp-panel {
+  width: 320px;
+  max-width: calc(100vw - 44px);
+  overflow: hidden;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 8px 28px rgba(16, 36, 61, .22);
+  border: 1px solid #e5e9ef;
+  transform-origin: bottom right;
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.whatsapp-panel[hidden] {
+  display: none;
+}
+
+.whatsapp-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: #075e54;
+  color: white;
+}
+
+.whatsapp-panel-title {
+  font-weight: 700;
+}
+
+.whatsapp-panel-status {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #d8eee8;
+}
+
+.whatsapp-close {
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.whatsapp-panel-body {
+  padding: 16px;
+}
+
+.whatsapp-message {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 4px 10px 10px;
+  background: #e7f8ef;
+  color: var(--navy);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.whatsapp-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.whatsapp-input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #d9dfe6;
+  border-radius: 20px;
+  padding: 9px 12px;
+  font: inherit;
+}
+
+.whatsapp-send {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #25D366;
+  color: white;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.whatsapp-button {
   width: 56px;
   height: 56px;
   display: grid;
@@ -1463,15 +1554,42 @@ footer {
 
 </footer>
 
-<!-- WHATSAPP BUTTON -->
+<!-- WHATSAPP CHAT -->
 
-<a
-  class="whatsapp"
-  href="https://wa.me/REPLACE_WITH_WHATSAPP_NUMBER"
-  target="_blank"
-  rel="noopener noreferrer"
-  aria-label="Contact us on WhatsApp"
->◉</a>
+<div class="whatsapp-widget">
+  <div class="whatsapp-panel" id="whatsappPanel" hidden>
+    <div class="whatsapp-panel-header">
+      <div>
+        <span class="whatsapp-panel-title">TFIS WhatsApp Support</span>
+        <span class="whatsapp-panel-status">Typically replies shortly</span>
+      </div>
+      <button class="whatsapp-close" id="whatsappClose" type="button" aria-label="Close WhatsApp chat">&times;</button>
+    </div>
+    <div class="whatsapp-panel-body">
+      <p class="whatsapp-message">Hello! How can we help with your visa, passport or travel inquiry?</p>
+      <div class="whatsapp-input-row">
+        <input
+          class="whatsapp-input"
+          id="whatsappInput"
+          type="text"
+          maxlength="500"
+          placeholder="Type your message..."
+          aria-label="WhatsApp message"
+        >
+        <button class="whatsapp-send" id="whatsappSend" type="button" aria-label="Send message on WhatsApp">&#10148;</button>
+      </div>
+    </div>
+  </div>
+
+  <button
+    class="whatsapp-button"
+    id="whatsappButton"
+    type="button"
+    aria-label="Open WhatsApp chat"
+    aria-controls="whatsappPanel"
+    aria-expanded="false"
+  >◉</button>
+</div>
 
 <script>
 const INQUIRY_API_URL = "https://tfis-inquiry-proxy.trustfactorimmigrationservices.workers.dev/inquiry";
@@ -1480,6 +1598,47 @@ const submitButton = contactForm.querySelector(".submit-btn");
 const inquiryStatus = document.getElementById("inquiryStatus");
 const originalSubmitLabel = submitButton.textContent.trim();
 let isSubmittingInquiry = false;
+
+const whatsappButton = document.getElementById("whatsappButton");
+const whatsappPanel = document.getElementById("whatsappPanel");
+const whatsappClose = document.getElementById("whatsappClose");
+const whatsappInput = document.getElementById("whatsappInput");
+const whatsappSend = document.getElementById("whatsappSend");
+
+function openWhatsAppChat() {
+  whatsappPanel.hidden = false;
+  whatsappButton.setAttribute("aria-expanded", "true");
+  whatsappInput.focus();
+}
+
+function closeWhatsAppChat() {
+  whatsappPanel.hidden = true;
+  whatsappButton.setAttribute("aria-expanded", "false");
+  whatsappButton.focus();
+}
+
+function sendWhatsAppMessage() {
+  const message = whatsappInput.value.trim() ||
+    "Hello! I would like to inquire about TFIS services.";
+  const whatsappUrl = "https://wa.me/14024032721?text=" + encodeURIComponent(message);
+  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+}
+
+whatsappButton.addEventListener("click", () => {
+  if (whatsappPanel.hidden) {
+    openWhatsAppChat();
+  } else {
+    closeWhatsAppChat();
+  }
+});
+whatsappClose.addEventListener("click", closeWhatsAppChat);
+whatsappSend.addEventListener("click", sendWhatsAppMessage);
+whatsappInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    sendWhatsAppMessage();
+  }
+});
 
 const nameInput = document.getElementById("name");
 const countryCodeInput = document.getElementById("countryCode");
