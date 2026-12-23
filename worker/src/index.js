@@ -150,49 +150,77 @@ function validateInquiry(inquiry) {
     return "Invalid inquiry data.";
   }
 
-  const fields = [
+  // Required customer inquiry fields
+  const requiredFields = [
     "fullName",
+    "email",
+    "phone",
+    "service",
+    "message"
+  ];
+
+  if (requiredFields.some(
+    field => typeof inquiry[field] !== "string"
+  )) {
+    return "Please provide all required inquiry fields.";
+  }
+
+  // Optional location fields
+  const optionalFields = [
     "location",
     "placeId",
     "locationCountry",
     "locationCity",
     "locationState",
     "locationPostalCode",
-    "email",
-    "phone",
-    "service",
-    "message",
     "website"
   ];
-  if (fields.some((field) => typeof inquiry[field] !== "string")) {
-    return "Please provide all required inquiry fields.";
+
+  for (const field of optionalFields) {
+    if (
+      inquiry[field] !== undefined &&
+      typeof inquiry[field] !== "string"
+    ) {
+      return `Invalid ${field} field.`;
+    }
   }
 
   const fullName = inquiry.fullName.trim();
-  const location = inquiry.location.trim();
-  const placeId = inquiry.placeId.trim();
   const email = inquiry.email.trim();
   const phone = inquiry.phone.trim();
   const service = inquiry.service.trim();
   const message = inquiry.message.trim();
+
+  const location = (inquiry.location || "").trim();
+  const placeId = (inquiry.placeId || "").trim();
+
   const phoneDigits = phone.replace(/\D/g, "");
 
-  if (fullName.length < 2 || fullName.length > 100) return "Please enter a valid customer name.";
-  if (!location || location.length > 300 || !placeId || placeId.length > 300) {
-    return "Please select a valid location from the Google Maps suggestions.";
+  if (fullName.length < 2 || fullName.length > 100) {
+    return "Please enter a valid customer name.";
   }
+
+  // Validate location only when provided
+  if (location || placeId) {
+    if (!location || !placeId ||
+        location.length > 300 || placeId.length > 300) {
+      return "Please select a valid location from Google Maps suggestions.";
+    }
+  }
+
   if (
-    inquiry.locationCountry.length > 100 ||
-    inquiry.locationCity.length > 100 ||
-    inquiry.locationState.length > 100 ||
-    inquiry.locationPostalCode.length > 30
+    (inquiry.locationCountry || "").length > 100 ||
+    (inquiry.locationCity || "").length > 100 ||
+    (inquiry.locationState || "").length > 100 ||
+    (inquiry.locationPostalCode || "").length > 30
   ) {
-    return "Please select a valid location from the Google Maps suggestions.";
+    return "Please provide valid location details.";
   }
 
   if (!phone && !email) {
-    return "Please enter a phone number or provide your Gmail address.";
+    return "Please enter a phone number or email address.";
   }
+
   if (phone && (
     phone.length > 30 ||
     !/^\+?[0-9().\-\s]+$/.test(phone) ||
@@ -201,19 +229,24 @@ function validateInquiry(inquiry) {
   )) {
     return "Please enter a valid phone number.";
   }
+
   if (email && (
     email.length > 254 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   )) {
-    return "Please enter a valid Gmail address.";
+    return "Please enter a valid email address.";
   }
 
-  if (!ALLOWED_SERVICES.has(service)) return "Please select a valid service.";
-  if (!message || message.length > 5000) return "Please enter a description of 1 to 5000 characters.";
+  if (!ALLOWED_SERVICES.has(service)) {
+    return "Please select a valid service.";
+  }
+
+  if (!message || message.length > 5000) {
+    return "Please enter a description of 1 to 5000 characters.";
+  }
 
   return "";
 }
-
 async function handlePlacesAutocomplete(payload, env, corsHeaders) {
   const input = payload && typeof payload.input === "string" ? payload.input.trim() : "";
   const sessionToken = payload && typeof payload.sessionToken === "string" ? payload.sessionToken : "";
