@@ -151,19 +151,26 @@ function validateInquiry(inquiry) {
   }
 
   // Required customer inquiry fields
-  const requiredFields = [
-    "fullName",
-    "email",
-    "phone",
-    "service",
-    "message"
-  ];
+const requiredFields = [
+  "fullName",
+  "email",
+  "phone",
+  "service",
+  "message"
+];
 
-  if (requiredFields.some(
-    field => typeof inquiry[field] !== "string"
-  )) {
-    return "Please provide all required inquiry fields.";
-  }
+const missingFields = requiredFields.filter(
+  field =>
+    typeof inquiry[field] !== "string" ||
+    !inquiry[field].trim()
+);
+
+if (missingFields.length > 0) {
+  console.log("Missing inquiry fields:", missingFields);
+  console.log("Received inquiry:", inquiry);
+
+  return `Missing required fields: ${missingFields.join(", ")}`;
+}
 
   // Optional location fields
   const optionalFields = [
