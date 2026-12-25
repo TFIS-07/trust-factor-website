@@ -1784,263 +1784,640 @@ footer {
   >◉</button>
 </div>
 
+
 <script>
-const INQUIRY_API_URL = "https://tfis-inquiry-proxy.trustfactorimmigrationservices.workers.dev/inquiry";
-const contactForm = document.getElementById("contactForm");
-const submitButton = contactForm.querySelector(".submit-btn");
-const inquiryStatus = document.getElementById("inquiryStatus");
-const originalSubmitLabel = submitButton.textContent.trim();
+"use strict";
+
+/* =========================================
+   TFIS CONFIGURATION
+========================================= */
+
+const INQUIRY_API_URL =
+  "https://tfis-inquiry-proxy.trustfactorimmigrationservices.workers.dev/inquiry";
+
 let isSubmittingInquiry = false;
+let hasAttemptedSubmit = false;
 
-const whatsappButton = document.getElementById("whatsappButton");
-const whatsappPanel = document.getElementById("whatsappPanel");
-const whatsappClose = document.getElementById("whatsappClose");
-const whatsappInput = document.getElementById("whatsappInput");
-const whatsappSend = document.getElementById("whatsappSend");
 
-function openWhatsAppChat() {
-  whatsappPanel.hidden = false;
-  whatsappButton.setAttribute("aria-expanded", "true");
-  whatsappInput.focus();
+/* =========================================
+   CONTACT FORM ELEMENTS
+========================================= */
+
+const contactForm = document.getElementById("contactForm");
+
+if (contactForm) {
+  const submitButton = contactForm.querySelector(".submit-btn");
+  const inquiryStatus = document.getElementById("inquiryStatus");
+
+  const nameInput = document.getElementById("name");
+  const countryCodeInput = document.getElementById("countryCode");
+  const phoneInput = document.getElementById("phone");
+  const emailInput = document.getElementById("email");
+  const serviceInput = document.getElementById("service");
+  const messageInput = document.getElementById("message");
+  const websiteInput = document.getElementById("website");
+
+  const originalSubmitLabel = submitButton
+    ? submitButton.textContent.trim()
+    : "Submit Inquiry";
+
+
+  /* =========================================
+     FORM STATUS
+  ========================================= */
+
+  function setInquiryStatus(message, state) {
+    if (!inquiryStatus) return;
+
+    inquiryStatus.textContent = message;
+    inquiryStatus.className =
+      "inquiry-status is-visible is-" + state;
+  }
+
+
+  /* =========================================
+     FIELD VALIDATION
+  ========================================= */
+
+  function setFieldError(field, message) {
+    const inputs = {
+      name: nameInput,
+      phone: phoneInput,
+      email: emailInput,
+      service: serviceInput,
+      message: messageInput
+    };
+
+    const input = inputs[field];
+    const error = document.getElementById(field + "Error");
+
+    if (error) {
+      error.textContent = message;
+    }
+
+    if (input) {
+      input.classList.toggle("is-invalid", Boolean(message));
+      input.setAttribute(
+        "aria-invalid",
+        message ? "true" : "false"
+      );
+    }
+
+    if (field === "phone" && countryCodeInput) {
+      countryCodeInput.classList.toggle(
+        "is-invalid",
+        Boolean(message)
+      );
+
+      countryCodeInput.setAttribute(
+        "aria-invalid",
+        message ? "true" : "false"
+      );
+    }
+  }
+
+  function clearFieldError(field) {
+    setFieldError(field, "");
+  }
+
+
+  function validateName() {
+    const value = nameInput.value.trim();
+
+    if (value.length < 2 || value.length > 100) {
+      setFieldError("name", "Please enter a valid name.");
+      return false;
+    }
+
+    setFieldError("name", "");
+    return true;
+  }
+
+
+  function validateService() {
+    const value = serviceInput.value.trim();
+
+    if (!value) {
+      setFieldError("service", "Please select a type of service.");
+      return false;
+    }
+
+    setFieldError("service", "");
+    return true;
+  }
+
+
+  function validateMessage() {
+    const value = messageInput.value.trim();
+
+    if (!value || value.length > 5000) {
+      setFieldError(
+        "message",
+        "Please enter a description of up to 5000 characters."
+      );
+      return false;
+    }
+
+    setFieldError("message", "");
+    return true;
+  }
+
+
+  function validateContactMethods() {
+    const countryCode = countryCodeInput.value.trim();
+    const phone = phoneInput.value.trim();
+    const email = emailInput.value.trim();
+
+    const phoneDigits = phone.replace(/\D/g, "");
+
+    const combinedDigits =
+      countryCode.replace(/\D/g, "") + phoneDigits;
+
+    const phoneValid =
+      Boolean(countryCode) &&
+      /^\d+$/.test(phone) &&
+      phoneDigits.length >= 4 &&
+      combinedDigits.length >= 7 &&
+      combinedDigits.length <= 15;
+
+    const emailValid =
+      email.length <= 254 &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if (!phone && !email) {
+      setFieldError(
+        "phone",
+        "Please enter a phone number or email address."
+      );
+
+      setFieldError(
+        "email",
+        "Please enter a phone number or email address."
+      );
+
+      return false;
+    }
+
+    if (phone && !phoneValid) {
+      setFieldError(
+        "phone",
+        "Please enter a valid phone number and country code."
+      );
+    } else {
+      setFieldError("phone", "");
+    }
+
+    if (email && !emailValid) {
+      setFieldError(
+        "email",
+        "Please enter a valid email address."
+      );
+    } else {
+      setFieldError("email", "");
+    }
+
+    return (
+      (!phone || phoneValid) &&
+      (!email || emailValid) &&
+      (phoneValid || emailValid)
+    );
+  }
+
+
+  function validateInquiry() {
+    const nameValid = validateName();
+    const serviceValid = validateService();
+    const messageValid = validateMessage();
+    const contactsValid = validateContactMethods();
+
+    return (
+      nameValid &&
+      serviceValid &&
+      messageValid &&
+      contactsValid
+    );
+  }
+
+
+  /* =========================================
+     LIVE VALIDATION
+  ========================================= */
+
+  [nameInput, serviceInput, messageInput].forEach(input => {
+    if (!input) return;
+
+    input.addEventListener("input", () => {
+      if (!hasAttemptedSubmit) return;
+
+      if (input.id === "name") validateName();
+      if (input.id === "service") validateService();
+      if (input.id === "message") validateMessage();
+    });
+
+    input.addEventListener("change", () => {
+      if (!hasAttemptedSubmit) return;
+
+      if (input.id === "name") validateName();
+      if (input.id === "service") validateService();
+      if (input.id === "message") validateMessage();
+    });
+  });
+
+
+  [countryCodeInput, phoneInput, emailInput].forEach(input => {
+    if (!input) return;
+
+    input.addEventListener("input", () => {
+      if (hasAttemptedSubmit) {
+        validateContactMethods();
+      }
+    });
+
+    input.addEventListener("change", () => {
+      if (hasAttemptedSubmit) {
+        validateContactMethods();
+      }
+    });
+  });
+
+
+  /* =========================================
+     CONTACT FORM SUBMISSION
+  ========================================= */
+
+  contactForm.addEventListener("submit", async function(event) {
+
+    // Always prevent normal browser form submission.
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (isSubmittingInquiry) return;
+
+    hasAttemptedSubmit = true;
+
+    if (!validateInquiry()) {
+      setInquiryStatus(
+        "Please correct the highlighted fields before submitting.",
+        "error"
+      );
+
+      const firstInvalid =
+        contactForm.querySelector(".is-invalid");
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+      }
+
+      return;
+    }
+
+
+    // Honeypot spam protection.
+    const website = websiteInput
+      ? websiteInput.value.trim()
+      : "";
+
+    if (website) {
+      contactForm.reset();
+
+      setInquiryStatus(
+        "Thank you. Your inquiry was submitted successfully.",
+        "success"
+      );
+
+      return;
+    }
+
+
+    // Prepare phone number.
+    const phoneNumber = phoneInput.value.trim();
+    const countryCode = countryCodeInput.value.trim();
+
+    const fullPhoneNumber =
+      phoneNumber && countryCode
+        ? countryCode + " " + phoneNumber
+        : "";
+
+
+    // Prepare data for Cloudflare Worker.
+    const inquiry = {
+      fullName: nameInput.value.trim(),
+      email: emailInput.value.trim(),
+      phone: fullPhoneNumber,
+      service: serviceInput.value.trim(),
+      message: messageInput.value.trim(),
+      website: ""
+    };
+
+
+    // Prevent duplicate submissions.
+    isSubmittingInquiry = true;
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.classList.add("is-loading");
+      submitButton.textContent = "Sending...";
+      submitButton.setAttribute("aria-busy", "true");
+    }
+
+    setInquiryStatus(
+      "Sending your inquiry securely. Please wait...",
+      "success"
+    );
+
+
+    try {
+
+      const response = await fetch(INQUIRY_API_URL, {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(inquiry)
+      });
+
+
+      let result;
+
+      try {
+        result = await response.json();
+      } catch (parseError) {
+        throw new Error(
+          "The server returned an unreadable response. Please try again."
+        );
+      }
+
+
+      if (
+        !response.ok ||
+        !result ||
+        result.success !== true
+      ) {
+        throw new Error(
+          result && typeof result.error === "string"
+            ? result.error
+            : "Your inquiry could not be submitted. Please try again."
+        );
+      }
+
+
+      // Successful submission.
+      contactForm.reset();
+      hasAttemptedSubmit = false;
+
+      [
+        "name",
+        "phone",
+        "email",
+        "service",
+        "message"
+      ].forEach(clearFieldError);
+
+      setInquiryStatus(
+        "Thank you! Your inquiry has been sent successfully. Our team will contact you soon.",
+        "success"
+      );
+
+    } catch (error) {
+
+      console.error("TFIS inquiry submission error:", error);
+
+      setInquiryStatus(
+        error instanceof Error
+          ? error.message
+          : "Unable to send your inquiry. Please try again or contact us by phone or email.",
+        "error"
+      );
+
+    } finally {
+
+      isSubmittingInquiry = false;
+
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.classList.remove("is-loading");
+        submitButton.textContent = originalSubmitLabel;
+        submitButton.removeAttribute("aria-busy");
+      }
+
+    }
+
+  });
+
+} else {
+  console.error("TFIS: Contact form element #contactForm was not found.");
 }
 
+
+/* =========================================
+   WHATSAPP CHAT
+========================================= */
+
+const whatsappButton =
+  document.getElementById("whatsappButton");
+
+const whatsappPanel =
+  document.getElementById("whatsappPanel");
+
+const whatsappClose =
+  document.getElementById("whatsappClose");
+
+const whatsappInput =
+  document.getElementById("whatsappInput");
+
+const whatsappSend =
+  document.getElementById("whatsappSend");
+
+
+function openWhatsAppChat() {
+  if (!whatsappPanel || !whatsappButton) return;
+
+  whatsappPanel.hidden = false;
+
+  whatsappButton.setAttribute(
+    "aria-expanded",
+    "true"
+  );
+
+  if (whatsappInput) {
+    whatsappInput.focus();
+  }
+}
+
+
 function closeWhatsAppChat() {
+  if (!whatsappPanel || !whatsappButton) return;
+
   whatsappPanel.hidden = true;
-  whatsappButton.setAttribute("aria-expanded", "false");
+
+  whatsappButton.setAttribute(
+    "aria-expanded",
+    "false"
+  );
+
   whatsappButton.focus();
 }
 
+
 function sendWhatsAppMessage() {
-  const message = whatsappInput.value.trim() ||
-    "Hello! I would like to inquire about TFIS services.";
-  const whatsappUrl = "https://wa.me/14024032721?text=" + encodeURIComponent(message);
-  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+  const message =
+    whatsappInput && whatsappInput.value.trim()
+      ? whatsappInput.value.trim()
+      : "Hello! I would like to inquire about TFIS services.";
+
+  const whatsappUrl =
+    "https://wa.me/14024032721?text=" +
+    encodeURIComponent(message);
+
+  window.open(
+    whatsappUrl,
+    "_blank",
+    "noopener,noreferrer"
+  );
 }
 
-whatsappButton.addEventListener("click", () => {
-  if (whatsappPanel.hidden) {
-    openWhatsAppChat();
-  } else {
-    closeWhatsAppChat();
-  }
-});
-whatsappClose.addEventListener("click", closeWhatsAppChat);
-whatsappSend.addEventListener("click", sendWhatsAppMessage);
-whatsappInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    sendWhatsAppMessage();
-  }
-});
 
-const subscriptionForm = document.getElementById("subscriptionForm");
-const subscriptionStatus = document.getElementById("subscriptionStatus");
-subscriptionForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  subscriptionStatus.textContent = "Subscribing...";
-  const submitButton = subscriptionForm.querySelector("button");
-  submitButton.disabled = true;
-  try {
-    const response = await fetch(INQUIRY_API_URL.replace(/\/inquiry$/, "/subscribe"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: document.getElementById("subscriberName").value.trim(),
-        email: document.getElementById("subscriberEmail").value.trim()
-      })
-    });
-    const result = await response.json();
-    if (!response.ok || !result.success) throw new Error(result.error || "Subscription could not be completed.");
-    subscriptionForm.reset();
-    subscriptionStatus.textContent = "Thank you. You are subscribed.";
-  } catch (error) {
-    subscriptionStatus.textContent = error instanceof Error ? error.message : "Subscription could not be completed.";
-  } finally {
-    submitButton.disabled = false;
-  }
-});
+if (whatsappButton && whatsappPanel) {
+  whatsappButton.addEventListener("click", () => {
 
-const nameInput = document.getElementById("name");
-const countryCodeInput = document.getElementById("countryCode");
-const phoneInput = document.getElementById("phone");
-const emailInput = document.getElementById("email");
-const serviceInput = document.getElementById("service");
-const messageInput = document.getElementById("message");
-let hasAttemptedSubmit = false;
-
-function setFieldError(field, message) {
-  const input = field === "email" ? emailInput : field === "phone" ? phoneInput :
-    field === "name" ? nameInput : field === "service" ? serviceInput : messageInput;
-  const error = document.getElementById(field + "Error");
-  error.textContent = message;
-  input.classList.toggle("is-invalid", Boolean(message));
-  input.setAttribute("aria-invalid", message ? "true" : "false");
-  if (field === "phone") {
-    countryCodeInput.classList.toggle("is-invalid", Boolean(message));
-    countryCodeInput.setAttribute("aria-invalid", message ? "true" : "false");
-  }
-}
-
-function clearFieldError(field) {
-  setFieldError(field, "");
-}
-
-function setInquiryStatus(message, state) {
-  inquiryStatus.textContent = message;
-  inquiryStatus.className = "inquiry-status is-visible is-" + state;
-}
-
-function validateName() {
-  const value = nameInput.value.trim();
-  setFieldError("name", value.length < 2 ? "Please enter your name." : "");
-  return value.length >= 2;
-}
-
-function validateService() {
-  const value = serviceInput.value.trim();
-  setFieldError("service", !value ? "Please select a type of service." : "");
-  return Boolean(value);
-}
-
-function validateMessage() {
-  const value = messageInput.value.trim();
-  setFieldError("message", !value ? "Please describe the service you are looking for." : "");
-  return Boolean(value);
-}
-
-function validateContactMethods() {
-  const countryCode = countryCodeInput.value;
-  const phone = phoneInput.value.trim();
-  const email = emailInput.value.trim();
-  const phoneDigits = phone.replace(/\D/g, "");
-  const combinedDigits = countryCode.replace(/\D/g, "") + phoneDigits;
-  const phoneValid = Boolean(countryCode) &&
-    /^\d+$/.test(phone) &&
-    phoneDigits.length >= 4 &&
-    combinedDigits.length >= 7 &&
-    combinedDigits.length <= 15;
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
-
-  if (!phone && !email) {
-    setFieldError("phone", "Please enter a valid phone number or provide your Gmail address.");
-    setFieldError("email", "Please enter a valid Gmail address or provide your phone number.");
-    return false;
-  }
-
-  setFieldError("phone", (phone && !phoneValid) || (!phone && !emailValid)
-    ? "Please enter a valid phone number or provide your Gmail address."
-    : "");
-  setFieldError("email", (email && !emailValid) || (phone && !phoneValid && !email)
-    ? "Please enter a valid Gmail address or provide your phone number."
-    : "");
-
-  return (phoneValid || emailValid) &&
-    (!phone || phoneValid) &&
-    (!email || emailValid);
-}
-
-function validateInquiry() {
-  const nameValid = validateName();
-  const serviceValid = validateService();
-  const messageValid = validateMessage();
-  const contactsValid = validateContactMethods();
-  return nameValid && serviceValid && messageValid && contactsValid;
-}
-
-[nameInput, serviceInput, messageInput].forEach((input) => {
-  const validators = {
-    name: validateName,
-    service: validateService,
-    message: validateMessage
-  };
-  const validate = validators[input.id];
-  input.addEventListener("input", () => {
-    if (hasAttemptedSubmit) validate();
-  });
-  input.addEventListener("change", () => {
-    if (hasAttemptedSubmit) validate();
-  });
-});
-
-[countryCodeInput, phoneInput, emailInput].forEach((input) => {
-  input.addEventListener("input", () => {
-    if (hasAttemptedSubmit) validateContactMethods();
-  });
-  input.addEventListener("change", () => {
-    if (hasAttemptedSubmit) validateContactMethods();
-  });
-});
-
-contactForm.addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  if (isSubmittingInquiry) return;
-  hasAttemptedSubmit = true;
-  if (!validateInquiry()) {
-    setInquiryStatus("Please correct the highlighted fields.", "error");
-    const firstInvalid = contactForm.querySelector(".is-invalid");
-    if (firstInvalid) firstInvalid.focus();
-    return;
-  }
-
-  if (INQUIRY_API_URL.includes("YOUR-WORKER")) {
-    setInquiryStatus("Online inquiry submission is not configured yet. Please contact us by phone or email.", "error");
-    return;
-  }
-
-  const formData = new FormData(contactForm);
-  const phoneNumber = String(formData.get("phoneNumber") || "").trim();
-  const phoneCountryCode = String(formData.get("countryCode") || "");
-  const inquiry = {
-    fullName: String(formData.get("name") || "").trim(),
-    email: String(formData.get("email") || "").trim(),
-    phone: phoneNumber && phoneCountryCode
-      ? phoneCountryCode + " " + phoneNumber
-      : "",
-    service: String(formData.get("service") || "").trim(),
-    message: String(formData.get("message") || "").trim(),
-    website: String(formData.get("website") || "").trim()
-  };
-
-  isSubmittingInquiry = true;
-  submitButton.disabled = true;
-  submitButton.classList.add("is-loading");
-  submitButton.textContent = "Sending...";
-  submitButton.setAttribute("aria-busy", "true");
-
-  try {
-    setInquiryStatus("Sending your inquiry securely...", "success");
-    const response = await fetch(INQUIRY_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(inquiry)
-    });
-
-    let result;
-    try {
-      result = await response.json();
-    } catch (error) {
-      throw new Error("The inquiry service returned an unreadable response.");
-    }
-    if (!response.ok || !result || result.success !== true) {
-      throw new Error(result && typeof result.error === "string" ? result.error : "The inquiry could not be delivered. Please try again.");
+    if (whatsappPanel.hidden) {
+      openWhatsAppChat();
+    } else {
+      closeWhatsAppChat();
     }
 
-    contactForm.reset();
-    hasAttemptedSubmit = false;
-    ["name", "phone", "email", "service", "message"].forEach(clearFieldError);
-    setInquiryStatus("Thank you. Your inquiry was sent successfully.", "success");
-  } catch (error) {
-    setInquiryStatus(error instanceof Error ? error.message : "We couldn't send your inquiry. Please try again or contact us by phone or email.", "error");
-  } finally {
-    isSubmittingInquiry = false;
-    submitButton.disabled = false;
-    submitButton.classList.remove("is-loading");
-    submitButton.textContent = originalSubmitLabel;
-    submitButton.removeAttribute("aria-busy");
-  }
-});
+  });
+}
+
+
+if (whatsappClose) {
+  whatsappClose.addEventListener(
+    "click",
+    closeWhatsAppChat
+  );
+}
+
+
+if (whatsappSend) {
+  whatsappSend.addEventListener(
+    "click",
+    sendWhatsAppMessage
+  );
+}
+
+
+if (whatsappInput) {
+  whatsappInput.addEventListener("keydown", event => {
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendWhatsAppMessage();
+    }
+
+  });
+}
+
+
+/* =========================================
+   OPTIONAL NEWSLETTER FORM
+   Safe if newsletter HTML is not present.
+========================================= */
+
+const subscriptionForm =
+  document.getElementById("subscriptionForm");
+
+const subscriptionStatus =
+  document.getElementById("subscriptionStatus");
+
+
+if (subscriptionForm && subscriptionStatus) {
+
+  subscriptionForm.addEventListener(
+    "submit",
+    async event => {
+
+      event.preventDefault();
+
+      const subscriptionButton =
+        subscriptionForm.querySelector("button");
+
+      const subscriberName =
+        document.getElementById("subscriberName");
+
+      const subscriberEmail =
+        document.getElementById("subscriberEmail");
+
+      if (!subscriberName || !subscriberEmail) {
+        subscriptionStatus.textContent =
+          "Subscription form fields are missing.";
+        return;
+      }
+
+      subscriptionStatus.textContent = "Subscribing...";
+
+      if (subscriptionButton) {
+        subscriptionButton.disabled = true;
+      }
+
+      try {
+
+        const response = await fetch(
+          INQUIRY_API_URL.replace(
+            /\/inquiry$/,
+            "/subscribe"
+          ),
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+              name: subscriberName.value.trim(),
+              email: subscriberEmail.value.trim()
+            })
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.error ||
+            "Subscription could not be completed."
+          );
+        }
+
+        subscriptionForm.reset();
+
+        subscriptionStatus.textContent =
+          "Thank you. You are subscribed.";
+
+      } catch (error) {
+
+        console.error("TFIS subscription error:", error);
+
+        subscriptionStatus.textContent =
+          error instanceof Error
+            ? error.message
+            : "Subscription could not be completed.";
+
+      } finally {
+
+        if (subscriptionButton) {
+          subscriptionButton.disabled = false;
+        }
+
+      }
+
+    }
+  );
+
+}
+
 </script>
-
 </body>
 </html>
