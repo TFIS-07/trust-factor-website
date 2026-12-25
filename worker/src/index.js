@@ -155,67 +155,47 @@ if ((inquiry.website || "").trim()) {
   }
 };
 
+
 function validateInquiry(inquiry) {
   if (!inquiry || typeof inquiry !== "object" || Array.isArray(inquiry)) {
     return "Invalid inquiry data.";
   }
 
-  const requiredFields = ["fullName", "service", "message"];
-
-  const missingFields = requiredFields.filter(
-    field =>
-      typeof inquiry[field] !== "string" ||
-      !inquiry[field].trim()
-  );
-
-  if (missingFields.length > 0) {
-    return `Missing required fields: ${missingFields.join(", ")}`;
-  }
-
-  if (
-    (inquiry.email !== undefined && typeof inquiry.email !== "string") ||
-    (inquiry.phone !== undefined && typeof inquiry.phone !== "string")
-  ) {
-    return "Please provide valid contact details.";
-  }
-
-  const fullName = inquiry.fullName.trim();
-  const email = (inquiry.email || "").trim();
-  const phone = (inquiry.phone || "").trim();
-  const service = inquiry.service.trim();
-  const message = inquiry.message.trim();
-
-  const optionalFields = [
-    "location",
-    "placeId",
-    "locationCountry",
-    "locationCity",
-    "locationState",
-    "locationPostalCode",
+  const fields = [
+    "fullName",
+    "email",
+    "phone",
+    "service",
+    "message",
     "website"
   ];
 
-  for (const field of optionalFields) {
-    if (
-      inquiry[field] !== undefined &&
-      typeof inquiry[field] !== "string"
-    ) {
-      return `Invalid ${field} field.`;
-    }
+  if (fields.some(field => typeof inquiry[field] !== "string")) {
+    return "Please provide all required inquiry fields.";
   }
 
-  const location = (inquiry.location || "").trim();
-  const placeId = (inquiry.placeId || "").trim();
+  const fullName = inquiry.fullName.trim();
+  const email = inquiry.email.trim();
+  const phone = inquiry.phone.trim();
+  const service = inquiry.service.trim();
+  const message = inquiry.message.trim();
+  const phoneDigits = phone.replace(/\D/g, "");
 
   if (fullName.length < 2 || fullName.length > 100) {
     return "Please enter a valid customer name.";
   }
 
-  if (!phone && !email) {
-    return "Please enter a phone number or email address.";
+  if (!email && !phone) {
+    return "Please provide an email address or phone number.";
   }
 
-  const phoneDigits = phone.replace(/\D/g, "");
+  if (
+    email &&
+    (email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+  ) {
+    return "Please enter a valid email address.";
+  }
 
   if (phone && (
     phone.length > 30 ||
@@ -226,20 +206,16 @@ function validateInquiry(inquiry) {
     return "Please enter a valid phone number.";
   }
 
-  if (email && (
-    email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  )) {
-    return "Please enter a valid email address.";
-  }
-
   if (!ALLOWED_SERVICES.has(service)) {
     return "Please select a valid service.";
   }
 
   if (!message || message.length > 5000) {
-    return "Please enter a description of 1 to 5000 characters.";
+    return "Please enter a message of 1 to 5000 characters.";
   }
+
+  return "";
+}
 
   if (location || placeId) {
     if (
