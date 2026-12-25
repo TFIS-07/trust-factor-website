@@ -153,8 +153,6 @@ function validateInquiry(inquiry) {
   // Required customer inquiry fields
 const requiredFields = [
   "fullName",
-  "email",
-  "phone",
   "service",
   "message"
 ];
@@ -166,10 +164,17 @@ const missingFields = requiredFields.filter(
 );
 
 if (missingFields.length > 0) {
-  console.log("Missing inquiry fields:", missingFields);
-  console.log("Received inquiry:", inquiry);
-
   return `Missing required fields: ${missingFields.join(", ")}`;
+}
+
+if (
+  typeof inquiry.email !== "string" ||
+  typeof inquiry.phone !== "string"
+) {
+  return "Please provide valid contact details.";
+}
+  if (!phone && !email) {
+  return "Please enter a phone number or email address.";
 }
 
   // Optional location fields
