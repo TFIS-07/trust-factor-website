@@ -58,7 +58,7 @@
     </section>
   </main>
   <script>
-    const API = "https://tfis-inquiry-proxy.trustfactorimmigrationservices.workers.dev";
+    const API = "https://tfis-inquiry-api.trustfactorimmigrationservices.workers.dev";
     let token = localStorage.getItem("tfis_admin_token") || "";
     function headers() { return { "Content-Type":"application/json", "Authorization":"Bearer " + token }; }
     async function api(path, options={}) {
