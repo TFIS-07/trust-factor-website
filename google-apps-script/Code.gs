@@ -17,16 +17,20 @@ function doPost(e) {
 
     const data = JSON.parse(e.postData.contents);
 
-    // Handle password reset email separately.
+    // Password-reset email request
     if (data && data.action === "sendPasswordReset") {
       return handlePasswordResetEmail(data);
     }
 
-    // Existing inquiry handling.
+    // Existing website inquiry handling
     const inquiry = data;
+
+    console.log("Received inquiry fields:", Object.keys(inquiry || {}));
+
     const validationError = validateInquiry(inquiry);
 
     if (validationError) {
+      console.log("Inquiry validation failed:", validationError);
       return jsonResponse({ success: false, error: validationError });
     }
 
@@ -55,33 +59,23 @@ function doPost(e) {
       "New website inquiry received",
       "",
       "Customer full name: " + inquiry.fullName.trim(),
-      "Email address: " + (inquiry.email.trim() || "Not provided"),
-      "Phone number: " + (inquiry.phone.trim() || "Not provided"),
+      "Email address: " + inquiry.email.trim(),
+      "Phone number: " + inquiry.phone.trim(),
       "Immigration service selected: " + inquiry.service.trim(),
-      "Location: " + inquiry.location.trim(),
-      "Google Place ID: " + inquiry.placeId.trim(),
-      "Country: " + (inquiry.locationCountry.trim() || "Not provided"),
-      "City / locality: " + (inquiry.locationCity.trim() || "Not provided"),
-      "State / region: " + (inquiry.locationState.trim() || "Not provided"),
-      "Postal code: " + (inquiry.locationPostalCode.trim() || "Not provided"),
+      "Country of interest: Not provided",
       "Customer message:",
       inquiry.message.trim(),
       "",
       "Submission date and time: " + submittedAt
     ].join("\n");
 
-    const emailOptions = {
+    MailApp.sendEmail({
       to: recipient,
       subject: "New TFIS website inquiry",
       body: body,
+      replyTo: inquiry.email.trim(),
       name: "TFIS Website Inquiry"
-    };
-
-    if (inquiry.email.trim()) {
-      emailOptions.replyTo = inquiry.email.trim();
-    }
-
-    MailApp.sendEmail(emailOptions);
+    });
 
     return jsonResponse({
       success: true,
@@ -90,23 +84,26 @@ function doPost(e) {
 
   } catch (error) {
     console.error("Unable to process TFIS request: " + error.message);
+
     return jsonResponse({
       success: false,
-      error: "The request could not be processed."
+      error: "The request could not be processed. Please try again."
     });
   }
 }
 
 
-// Password reset email handler.
+// Send customer password-reset email
 function handlePasswordResetEmail(data) {
   const properties = PropertiesService.getScriptProperties();
 
-  const savedSecret = properties.getProperty("TFIS_RESET_SECRET");
-  const suppliedSecret = typeof data.secret === "string" ? data.secret : "";
+  const configuredSecret = properties.getProperty("TFIS_RESET_SECRET");
 
-  if (!savedSecret || !suppliedSecret || savedSecret !== suppliedSecret) {
-    console.error("Password reset request rejected: invalid secret.");
+  if (
+    !configuredSecret ||
+    typeof data.secret !== "string" ||
+    data.secret !== configuredSecret
+  ) {
     return jsonResponse({
       success: false,
       error: "Unauthorized request."
@@ -118,7 +115,7 @@ function handlePasswordResetEmail(data) {
     : "";
 
   const resetUrl = typeof data.resetUrl === "string"
-    ? data.resetUrl.trim()
+    ? data.resetUrl
     : "";
 
   if (
@@ -131,49 +128,63 @@ function handlePasswordResetEmail(data) {
     });
   }
 
-  let parsedUrl;
+let validResetUrl = false;
 
-  try {
-    parsedUrl = new URL(resetUrl);
-  } catch (error) {
-    return jsonResponse({
-      success: false,
-      error: "Invalid reset link."
-    });
-  }
+try {
+  const parsed = new URL(resetUrl);
 
-  if (
-    parsedUrl.protocol !== "https:" ||
-    parsedUrl.hostname !== "trustfactorimmigrationservices.com" ||
-    parsedUrl.pathname !== "/customer" ||
-    !parsedUrl.searchParams.get("token")
-  ) {
-    return jsonResponse({
-      success: false,
-      error: "Invalid reset link."
-    });
-  }
+  validResetUrl =
+    parsed.protocol === "https:" &&
+    parsed.hostname === "trustfactorimmigrationservices.com" &&
+    parsed.pathname === "/customer" &&
+    parsed.searchParams.has("token") &&
+    parsed.searchParams.get("token").length > 0;
+} catch (error) {
+  validResetUrl = false;
+}
+console.log("Reset URL check:", {
+  isString: typeof resetUrl === "string",
+  length: resetUrl.length,
+  prefixOK: resetUrl.startsWith("https://trustfactorimmigrationservices.com/customer?"),
+  tokenOK: /(?:^|[?&])token=[a-f0-9]{64}(?:&|$)/.test(resetUrl),
+  hasWhitespace: /\s/.test(resetUrl)
+});
 
-  const body = [
+if (!validResetUrl) {
+  return jsonResponse({
+    success: false,
+    error: "Invalid reset link.",
+    debug: {
+      isString: typeof resetUrl === "string",
+      length: resetUrl.length,
+      prefixOK: resetUrl.startsWith("https://trustfactorimmigrationservices.com/customer?"),
+      tokenOK: /(?:^|[?&])token=[a-f0-9]{64}(?:&|$)/.test(resetUrl),
+      hasWhitespace: /\s/.test(resetUrl)
+    }
+  });
+}
+
+  const emailBody = [
     "Hello,",
     "",
     "We received a request to reset your TFIS Customer Portal password.",
     "",
-    "Click the link below to create your new password:",
+    "Use the link below to choose a new password:",
     "",
     resetUrl,
     "",
-    "For your security, this link expires in 30 minutes and can only be used once.",
+    "This link is valid for 30 minutes and can only be used once.",
     "",
-    "If you did not request this password reset, please ignore this email.",
+    "If you did not request a password reset, you can safely ignore this email.",
     "",
+    "Regards,",
     "Trust Factor Immigration Services"
   ].join("\n");
 
   MailApp.sendEmail({
     to: email,
     subject: "TFIS Customer Portal - Password Reset",
-    body: body,
+    body: emailBody,
     name: "Trust Factor Immigration Services"
   });
 
@@ -181,7 +192,6 @@ function handlePasswordResetEmail(data) {
 }
 
 
-// Existing inquiry validation preserved.
 function validateInquiry(inquiry) {
   if (!inquiry || typeof inquiry !== "object" || Array.isArray(inquiry)) {
     return "Invalid inquiry data.";
@@ -189,12 +199,6 @@ function validateInquiry(inquiry) {
 
   const requiredFields = [
     "fullName",
-    "location",
-    "placeId",
-    "locationCountry",
-    "locationCity",
-    "locationState",
-    "locationPostalCode",
     "email",
     "phone",
     "service",
@@ -209,50 +213,31 @@ function validateInquiry(inquiry) {
   }
 
   const fullName = inquiry.fullName.trim();
-  const location = inquiry.location.trim();
-  const placeId = inquiry.placeId.trim();
   const email = inquiry.email.trim();
   const phone = inquiry.phone.trim();
   const service = inquiry.service.trim();
   const message = inquiry.message.trim();
 
   if (fullName.length < 2 || fullName.length > 100) {
-    return "Please enter a valid customer name.";
-  }
-
-  if (!location || location.length > 300 || !placeId || placeId.length > 300) {
-    return "Please select a valid location from the Google Maps suggestions.";
+    return "Please enter a valid full name.";
   }
 
   if (
-    inquiry.locationCountry.length > 100 ||
-    inquiry.locationCity.length > 100 ||
-    inquiry.locationState.length > 100 ||
-    inquiry.locationPostalCode.length > 30
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   ) {
-    return "Please select a valid location from the Google Maps suggestions.";
-  }
-
-  if (!phone && !email) {
-    return "Please enter a phone number or provide your Gmail address.";
+    return "Please enter a valid email address.";
   }
 
   const phoneDigits = phone.replace(/\D/g, "");
 
-  if (phone && (
+  if (
     phone.length > 30 ||
     !/^\+?[0-9().\-\s]+$/.test(phone) ||
     phoneDigits.length < 7 ||
     phoneDigits.length > 15
-  )) {
+  ) {
     return "Please enter a valid phone number.";
-  }
-
-  if (email && (
-    email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  )) {
-    return "Please enter a valid Gmail address.";
   }
 
   if (!ALLOWED_SERVICES.includes(service)) {
@@ -260,7 +245,7 @@ function validateInquiry(inquiry) {
   }
 
   if (!message || message.length > 5000) {
-    return "Please enter a description of 1 to 5000 characters.";
+    return "Please enter a message of 1 to 5000 characters.";
   }
 
   return "";
@@ -271,3 +256,4 @@ function jsonResponse(data) {
   return ContentService.createTextOutput(JSON.stringify(data))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
