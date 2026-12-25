@@ -155,7 +155,6 @@ if ((inquiry.website || "").trim()) {
   }
 };
 
-
 function validateInquiry(inquiry) {
   if (!inquiry || typeof inquiry !== "object" || Array.isArray(inquiry)) {
     return "Invalid inquiry data.";
@@ -189,11 +188,10 @@ function validateInquiry(inquiry) {
     return "Please provide an email address or phone number.";
   }
 
-  if (
-    email &&
-    (email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-  ) {
+  if (email && (
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  )) {
     return "Please enter a valid email address.";
   }
 
@@ -212,29 +210,6 @@ function validateInquiry(inquiry) {
 
   if (!message || message.length > 5000) {
     return "Please enter a message of 1 to 5000 characters.";
-  }
-
-  return "";
-}
-
-  if (location || placeId) {
-    if (
-      !location ||
-      !placeId ||
-      location.length > 300 ||
-      placeId.length > 300
-    ) {
-      return "Please select a valid location from Google Maps suggestions.";
-    }
-  }
-
-  if (
-    (inquiry.locationCountry || "").length > 100 ||
-    (inquiry.locationCity || "").length > 100 ||
-    (inquiry.locationState || "").length > 100 ||
-    (inquiry.locationPostalCode || "").length > 30
-  ) {
-    return "Please provide valid location details.";
   }
 
   return "";
