@@ -16,15 +16,17 @@ const PLACES_DETAILS_FIELD_MASK = "id,formattedAddress,addressComponents";
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
-    if (!env.ALLOWED_ORIGIN || origin !== env.ALLOWED_ORIGIN) {
-      return jsonResponse(
-        { success: false, error: "This website is not allowed to submit inquiries." },
-        403
-      );
-    }
-// Trigger Cloudflare API Worker deployment
+    const allowedOrigin =
+      typeof env.ALLOWED_ORIGIN === "string"
+        ? env.ALLOWED_ORIGIN.trim().replace(/\/$/, "")
+        : "";
+    const isAllowedOrigin = Boolean(allowedOrigin) && origin === allowedOrigin;
+
+    // Only return the allow-origin header to the exact configured website.
     const corsHeaders = {
-     "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN,
+      ...(isAllowedOrigin
+        ? { "Access-Control-Allow-Origin": allowedOrigin }
+        : {}),
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Max-Age": "86400",
@@ -32,8 +34,21 @@ export default {
       "Vary": "Origin"
     };
 
+    // CORS preflight must be handled before normal request/origin processing.
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders });
+      return new Response(null, {
+        status: isAllowedOrigin ? 204 : 403,
+        headers: corsHeaders
+      });
+    }
+
+    // Reject requests that do not come from the configured website.
+    if (!isAllowedOrigin) {
+      return jsonResponse(
+        { success: false, error: "This website is not allowed to submit inquiries." },
+        403,
+        corsHeaders
+      );
     }
     const path = new URL(request.url).pathname;
     if (path.startsWith("/portal/") || path.startsWith("/admin/")) {
