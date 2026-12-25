@@ -66,6 +66,7 @@ export default {
     } catch (error) {
       return jsonResponse({ success: false, error: "Invalid JSON request." }, 400, corsHeaders);
     }
+    console.log("INQUIRY RECEIVED:", JSON.stringify(inquiry));
 
     if (path === "/subscribe") {
       return handleSubscription(inquiry, env, corsHeaders);
