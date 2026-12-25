@@ -8,4 +8,4 @@ ALLOWED_ORIGIN = "https://YOUR-WEBSITE-DOMAIN.example"
 [[d1_databases]]
 binding = "DB"
 database_name = "tfis-customer-portal"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "a520bd0d-955b-41ea-afe6-363bd16c5aa3"
