@@ -510,6 +510,7 @@ async function forgotPassword(payload, env, corsHeaders) {
     });
 
     const responseText = await emailResponse.text();
+    console.log("TFIS EMAIL DEBUG:", emailResponse.status, responseText.substring(0, 500));
     console.log("TFIS password email response:", responseText);
     let emailResult;
 
