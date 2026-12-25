@@ -170,9 +170,14 @@ function validateInquiry(inquiry) {
     "website"
   ];
 
-  if (fields.some(field => typeof inquiry[field] !== "string")) {
-    return "Please provide all required inquiry fields.";
-  }
+const missingFields = fields.filter(
+  field => typeof inquiry[field] !== "string"
+);
+
+if (missingFields.length > 0) {
+  console.log("MISSING INQUIRY FIELDS:", JSON.stringify(missingFields));
+  return "Please provide all required inquiry fields.";
+}
 
   const fullName = inquiry.fullName.trim();
   const email = inquiry.email.trim();
