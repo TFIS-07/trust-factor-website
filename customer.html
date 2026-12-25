@@ -345,12 +345,13 @@
         $(id).textContent = message;
       }
 
-      function showDashboard(customer) {
-        authView.classList.add("hidden");
-        dashboard.classList.add("active");
-        $("customerName").textContent = [customer?.name, customer?.email].filter(Boolean).join(" · ");
-        loadCases();
-      }
+     function showDashboard(customer) {
+  authView.classList.add("hidden");
+  dashboard.classList.add("active");
+  $("logoutButton").classList.remove("hidden");
+  $("customerName").textContent = [customer?.name, customer?.email].filter(Boolean).join(" · ");
+  loadCases();
+}
 
       function showAuth() {
         dashboard.classList.remove("active");
