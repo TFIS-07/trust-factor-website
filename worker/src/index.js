@@ -22,7 +22,7 @@ export default {
         403
       );
     }
-
+// Trigger Cloudflare API Worker deployment
     const corsHeaders = {
      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN,
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
