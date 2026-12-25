@@ -176,6 +176,15 @@ if (
   if (!phone && !email) {
   return "Please enter a phone number or email address.";
 }
+  const subscriptionForm = document.getElementById("subscriptionForm");
+
+if (subscriptionForm) {
+    subscriptionForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        // Keep your existing subscription submission code here.
+    });
+}
 
   // Optional location fields
   const optionalFields = [
