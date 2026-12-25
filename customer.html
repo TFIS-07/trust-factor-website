@@ -225,8 +225,8 @@
     <section class="dashboard" id="dashboard" aria-label="Customer dashboard">
       <div class="page-heading">
         <div>
-          <p class="eyebrow">Your client workspace</p>
-          <h1>My service cases</h1>
+          <!-- <p class="eyebrow">Your client workspace</p> -->
+          <h1>My service Requests</h1>
           <p class="welcome" id="customerName"></p>
         </div>
         <button class="btn btn-secondary" id="logoutButton" type="button">Sign out <span aria-hidden="true">↗</span></button>
@@ -261,7 +261,7 @@
             <label for="caseDescription">How can we help?</label>
             <textarea id="caseDescription" minlength="10" maxlength="5000" placeholder="Share a few details about your request..." required></textarea>
           </div>
-          <button class="btn btn-gold" id="createCaseButton" type="submit">Create service case <span aria-hidden="true">→</span></button>
+          <button class="btn btn-gold" id="createCaseButton" type="submit">Submit Service Request <span aria-hidden="true">→</span></button>
         </form>
         <p class="status" id="createStatus" role="alert"></p>
       </section>
@@ -269,7 +269,7 @@
       <div class="dashboard-grid">
         <aside class="case-list-card card" aria-label="Your cases">
           <div class="case-list-head">
-            <h2>Your cases</h2>
+            <h2>Your Requests</h2>
             <p class="case-count" id="caseCount">Loading your requests…</p>
           </div>
           <div id="caseList" aria-live="polite"><p class="empty-list">Loading cases…</p></div>
@@ -279,7 +279,7 @@
             <div>
               <div class="empty-icon" aria-hidden="true">☷</div>
               <h3>Your conversations, in one place</h3>
-              <p>Select a case to view updates and message our team. Your case history will appear here.</p>
+              <p>Select a request to view updates and message our team. Your request history will appear here.</p>
             </div>
           </div>
         </section>
