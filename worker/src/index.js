@@ -489,6 +489,7 @@ async function forgotPassword(payload, env, corsHeaders) {
     resetUrl.searchParams.set("token", token);
 
     const appsScriptUrl = new URL(env.GAS_WEB_APP_URL);
+    console.log("TFIS Apps Script deployment path:", appsScriptUrl.pathname);
 
     if (
       appsScriptUrl.origin !== "https://script.google.com" ||
