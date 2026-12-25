@@ -379,6 +379,15 @@ async function handlePortalRequest(request, env, corsHeaders) {
   if (path === "/portal/login" && request.method === "POST") {
     return loginCustomer(payload, env, corsHeaders);
   }
+  
+  if (path === "/portal/forgot-password" && request.method === "POST") {
+    return forgotPassword(payload, env, corsHeaders);
+  }
+
+  if (path === "/portal/reset-password" && request.method === "POST") {
+    return resetPassword(payload, env, corsHeaders);
+  }
+
   if (path === "/admin/login" && request.method === "POST") {
     return loginAdmin(payload, env, corsHeaders);
   }
@@ -433,6 +442,189 @@ async function handlePortalRequest(request, env, corsHeaders) {
   return jsonResponse({ success: false, error: "Not found." }, 404, corsHeaders);
 }
 
+async function forgotPassword(payload, env, corsHeaders) {
+  const email = typeof payload.email === "string"
+    ? payload.email.trim().toLowerCase()
+    : "";
+
+  const genericResponse = {
+    success: true,
+    message: "If an account exists for that email, a password-reset link will be sent."
+  };
+
+  if (
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
+    return jsonResponse({
+      success: false,
+      error: "Please enter a valid email address."
+    }, 400, corsHeaders);
+  }
+
+  if (!env.TFIS_RESET_SECRET || !env.GAS_WEB_APP_URL) {
+    console.error("Password reset service is not configured.");
+    return jsonResponse(genericResponse, 200, corsHeaders);
+  }
+
+  try {
+    const user = await env.DB.prepare(
+      "SELECT id, email FROM users WHERE email = ? AND role = 'customer'"
+    ).bind(email).first();
+
+    // Do not reveal whether an account exists.
+    if (!user) {
+      return jsonResponse(genericResponse, 200, corsHeaders);
+    }
+
+    const token = randomHex(32);
+    const tokenHash = await hashResetToken(token);
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+
+    await env.DB.prepare(
+      "INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?, ?, ?)"
+    ).bind(tokenHash, String(user.id), expiresAt).run();
+
+    const resetUrl = new URL("https://trustfactorimmigrationservices.com/customer");
+    resetUrl.searchParams.set("token", token);
+
+    const appsScriptUrl = new URL(env.GAS_WEB_APP_URL);
+
+    if (
+      appsScriptUrl.origin !== "https://script.google.com" ||
+      !/^\/macros\/s\/[^/]+\/exec$/.test(appsScriptUrl.pathname)
+    ) {
+      throw new Error("Invalid Apps Script URL.");
+    }
+
+    const emailResponse = await fetch(appsScriptUrl.toString(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "sendPasswordReset",
+        email: user.email,
+        resetUrl: resetUrl.toString(),
+        secret: env.TFIS_RESET_SECRET
+      }),
+      redirect: "follow"
+    });
+
+    const responseText = await emailResponse.text();
+    let emailResult;
+
+    try {
+      emailResult = JSON.parse(responseText);
+    } catch (error) {
+      throw new Error("Invalid email service response.");
+    }
+
+    if (!emailResponse.ok || !emailResult || emailResult.success !== true) {
+      throw new Error("Password-reset email could not be sent.");
+    }
+    await env.DB.prepare(
+  "DELETE FROM password_resets WHERE user_id = ? AND token_hash != ?"
+).bind(String(user.id), tokenHash).run();
+
+    return jsonResponse(genericResponse, 200, corsHeaders);
+
+  } catch (error) {
+    console.error("Password reset request failed:", error.message);
+    return jsonResponse(genericResponse, 200, corsHeaders);
+  }
+}
+
+
+async function resetPassword(payload, env, corsHeaders) {
+  const token = typeof payload.token === "string" ? payload.token.trim() : "";
+  const password = typeof payload.password === "string" ? payload.password : "";
+
+  if (!/^[a-f0-9]{64}$/.test(token)) {
+    return jsonResponse({
+      success: false,
+      error: "This password-reset link is invalid or expired."
+    }, 400, corsHeaders);
+  }
+
+  if (password.length < 8 || password.length > 128) {
+    return jsonResponse({
+      success: false,
+      error: "Password must be 8 to 128 characters."
+    }, 400, corsHeaders);
+  }
+
+  try {
+    const tokenHash = await hashResetToken(token);
+    const now = new Date().toISOString();
+
+    const resetRecord = await env.DB.prepare(
+      "SELECT user_id FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?"
+    ).bind(tokenHash, now).first();
+
+    if (!resetRecord) {
+      return jsonResponse({
+        success: false,
+        error: "This password-reset link is invalid or expired."
+      }, 400, corsHeaders);
+    }
+
+    const passwordHash = await hashPassword(password);
+
+    // Claim the token only once, even if two requests arrive together.
+    const claimed = await env.DB.prepare(
+      "UPDATE password_resets SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?"
+    ).bind(now, tokenHash, now).run();
+
+    if (!claimed.meta.changes) {
+      return jsonResponse({
+        success: false,
+        error: "This password-reset link has already been used or expired."
+      }, 400, corsHeaders);
+    }
+
+        const updatedUser = await env.DB.prepare(
+      "UPDATE users SET password_hash = ? WHERE id = ? AND role = 'customer'"
+    ).bind(passwordHash, resetRecord.user_id).run();
+
+    if (!updatedUser.meta.changes) {
+      return jsonResponse({
+        success: false,
+        error: "Unable to update the customer password."
+      }, 400, corsHeaders);
+    }
+
+    // Invalidate all existing sessions for this customer.
+    await env.DB.prepare(
+      "DELETE FROM sessions WHERE user_id = ? AND role = 'customer'"
+    ).bind(String(resetRecord.user_id)).run();
+
+    // Remove any other outstanding reset tokens for this customer.
+    await env.DB.prepare(
+      "DELETE FROM password_resets WHERE user_id = ? AND token_hash != ?"
+    ).bind(String(resetRecord.user_id), tokenHash).run();
+
+    return jsonResponse({
+      success: true,
+      message: "Your password has been changed. Please sign in with your new password."
+    }, 200, corsHeaders);
+
+  } catch (error) {
+    console.error("Password reset failed:", error.message);
+    return jsonResponse({
+      success: false,
+      error: "Unable to reset your password. Please try again."
+    }, 500, corsHeaders);
+  }
+}
+
+
+async function hashResetToken(token) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(token)
+  );
+
+  return bytesToHex(new Uint8Array(digest));
+}
 async function signupCustomer(payload, env, corsHeaders) {
   const name = typeof payload.name === "string" ? payload.name.trim() : "";
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
