@@ -77,13 +77,23 @@ export default {
       return handlePlaceDetails(inquiry, env, corsHeaders);
     }
 
-    const validationError = validateInquiry(inquiry);
-    if (validationError) {
-      return jsonResponse({ success: false, error: validationError }, 400, corsHeaders);
-    }
-    if (inquiry.website.trim()) {
-      return jsonResponse({ success: false, error: "Unable to process this inquiry." }, 400, corsHeaders);
-    }
+ const validationError = validateInquiry(inquiry);
+
+if (validationError) {
+  return jsonResponse(
+    { success: false, error: validationError },
+    400,
+    corsHeaders
+  );
+}
+
+if ((inquiry.website || "").trim()) {
+  return jsonResponse(
+    { success: false, error: "Unable to process this inquiry." },
+    400,
+    corsHeaders
+  );
+}
 
     let appsScriptUrl;
     try {
@@ -150,43 +160,31 @@ function validateInquiry(inquiry) {
     return "Invalid inquiry data.";
   }
 
-  // Required customer inquiry fields
-const requiredFields = [
-  "fullName",
-  "service",
-  "message"
-];
+  const requiredFields = ["fullName", "service", "message"];
 
-const missingFields = requiredFields.filter(
-  field =>
-    typeof inquiry[field] !== "string" ||
-    !inquiry[field].trim()
-);
+  const missingFields = requiredFields.filter(
+    field =>
+      typeof inquiry[field] !== "string" ||
+      !inquiry[field].trim()
+  );
 
-if (missingFields.length > 0) {
-  return `Missing required fields: ${missingFields.join(", ")}`;
-}
+  if (missingFields.length > 0) {
+    return `Missing required fields: ${missingFields.join(", ")}`;
+  }
 
-if (
-  typeof inquiry.email !== "string" ||
-  typeof inquiry.phone !== "string"
-) {
-  return "Please provide valid contact details.";
-}
-  if (!phone && !email) {
-  return "Please enter a phone number or email address.";
-}
-  const subscriptionForm = document.getElementById("subscriptionForm");
+  if (
+    (inquiry.email !== undefined && typeof inquiry.email !== "string") ||
+    (inquiry.phone !== undefined && typeof inquiry.phone !== "string")
+  ) {
+    return "Please provide valid contact details.";
+  }
 
-if (subscriptionForm) {
-    subscriptionForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
+  const fullName = inquiry.fullName.trim();
+  const email = (inquiry.email || "").trim();
+  const phone = (inquiry.phone || "").trim();
+  const service = inquiry.service.trim();
+  const message = inquiry.message.trim();
 
-        // Keep your existing subscription submission code here.
-    });
-}
-
-  // Optional location fields
   const optionalFields = [
     "location",
     "placeId",
@@ -206,41 +204,18 @@ if (subscriptionForm) {
     }
   }
 
-  const fullName = inquiry.fullName.trim();
-  const email = inquiry.email.trim();
-  const phone = inquiry.phone.trim();
-  const service = inquiry.service.trim();
-  const message = inquiry.message.trim();
-
   const location = (inquiry.location || "").trim();
   const placeId = (inquiry.placeId || "").trim();
-
-  const phoneDigits = phone.replace(/\D/g, "");
 
   if (fullName.length < 2 || fullName.length > 100) {
     return "Please enter a valid customer name.";
   }
 
-  // Validate location only when provided
-  if (location || placeId) {
-    if (!location || !placeId ||
-        location.length > 300 || placeId.length > 300) {
-      return "Please select a valid location from Google Maps suggestions.";
-    }
-  }
-
-  if (
-    (inquiry.locationCountry || "").length > 100 ||
-    (inquiry.locationCity || "").length > 100 ||
-    (inquiry.locationState || "").length > 100 ||
-    (inquiry.locationPostalCode || "").length > 30
-  ) {
-    return "Please provide valid location details.";
-  }
-
   if (!phone && !email) {
     return "Please enter a phone number or email address.";
   }
+
+  const phoneDigits = phone.replace(/\D/g, "");
 
   if (phone && (
     phone.length > 30 ||
@@ -266,8 +241,29 @@ if (subscriptionForm) {
     return "Please enter a description of 1 to 5000 characters.";
   }
 
+  if (location || placeId) {
+    if (
+      !location ||
+      !placeId ||
+      location.length > 300 ||
+      placeId.length > 300
+    ) {
+      return "Please select a valid location from Google Maps suggestions.";
+    }
+  }
+
+  if (
+    (inquiry.locationCountry || "").length > 100 ||
+    (inquiry.locationCity || "").length > 100 ||
+    (inquiry.locationState || "").length > 100 ||
+    (inquiry.locationPostalCode || "").length > 30
+  ) {
+    return "Please provide valid location details.";
+  }
+
   return "";
 }
+
 async function handlePlacesAutocomplete(payload, env, corsHeaders) {
   const input = payload && typeof payload.input === "string" ? payload.input.trim() : "";
   const sessionToken = payload && typeof payload.sessionToken === "string" ? payload.sessionToken : "";
