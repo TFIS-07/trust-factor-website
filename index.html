@@ -45,7 +45,30 @@
     button,input,select,textarea { font:inherit; }
     button,a { -webkit-tap-highlight-color:transparent; }
     :focus-visible { outline:3px solid #c79d50; outline-offset:3px; }
-    .container { width:min(90%,var(--container)); margin-inline:auto; }
+    /* Wider, responsive page layout */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  width: 94%;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 720px) {
+  .container {
+    width: 92%;
+  }
+}
     .section { padding:94px 0; }
     .section-soft { background:var(--cream); }
     .eyebrow {
