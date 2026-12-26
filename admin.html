@@ -1,133 +1,881 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TFIS Admin - Service Cases</title>
-  <style>
-    :root { --navy:#10243d; --gold:#d8b875; --muted:#697586; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:"DM Sans",Arial,sans-serif; background:#f4f6f8; color:#344054; }
-    header { height:76px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; background:white; border-bottom:1px solid #e5e9ef; }
-    header img { height:50px; }
-    main { max-width:1180px; margin:auto; padding:32px 20px 60px; }
-    .login { max-width:420px; margin:80px auto; padding:28px; background:white; border-radius:12px; box-shadow:0 12px 35px rgba(16,36,61,.09); display:grid; gap:12px; }
-    input, select, textarea { width:100%; border:1px solid #d9dfe6; border-radius:6px; padding:11px 12px; font:inherit; }
-    textarea { min-height:100px; resize:vertical; }
-    button { border:0; border-radius:6px; padding:11px 14px; background:var(--navy); color:white; font-weight:700; cursor:pointer; }
-    .status { min-height:20px; color:#a12622; }
-    .dashboard { display:none; }
-    .dashboard.active { display:block; }
-    .dashboard-head { display:flex; align-items:center; justify-content:space-between; }
-    .grid { display:grid; grid-template-columns:340px 1fr; gap:18px; margin-top:20px; }
-    .list, .detail { background:white; border-radius:12px; box-shadow:0 8px 25px rgba(16,36,61,.08); }
-    .list { overflow:hidden; }
-    .case { width:100%; border:0; border-bottom:1px solid #edf0f3; padding:14px; background:white; text-align:left; color:#344054; }
-    .case strong, .case span { display:block; }
-    .case span { margin-top:4px; color:var(--muted); font-size:13px; }
-    .detail { min-height:460px; padding:20px; }
-    .thread { display:grid; gap:10px; max-height:320px; overflow:auto; margin:16px 0; }
-    .reply { max-width:85%; padding:10px 12px; border-radius:10px; background:#eef3f7; }
-    .reply.admin { justify-self:end; background:#e7f8ef; }
-    .reply small { display:block; margin-top:5px; color:var(--muted); }
-    .reply-tools { display:grid; gap:8px; }
-    .reply-row { display:flex; gap:8px; }
-    .reply-row textarea { flex:1; }
-    @media(max-width:800px) { .grid { grid-template-columns:1fr; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TFIS | Admin Support Console</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:#10243d;
+  --blue:#1769d2;
+  --blue-light:#eaf2ff;
+  --gold:#d8b875;
+  --background:#f4f7fb;
+  --white:#fff;
+  --text:#26364a;
+  --muted:#748196;
+  --border:#e6ebf1;
+  --green:#168653;
+  --orange:#c77b16;
+  --red:#c43d3d;
+  --shadow:0 8px 28px rgba(16,36,61,.07);
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:"DM Sans",Arial,sans-serif;
+  background:var(--background);
+  color:var(--text);
+}
+button,input,select,textarea { font:inherit; }
+button { cursor:pointer; }
+
+.topbar {
+  height:76px;
+  background:white;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 5%;
+}
+.brand img { height:48px; max-width:190px; object-fit:contain; }
+.topbar-right { display:flex; align-items:center; gap:15px; }
+.console-label { font-weight:700; color:var(--navy); }
+
+.login {
+  width:min(420px,calc(100% - 32px));
+  margin:85px auto;
+  background:white;
+  border-radius:16px;
+  padding:34px;
+  box-shadow:var(--shadow);
+  display:grid;
+  gap:15px;
+}
+.login h1 { margin:0 0 5px; color:var(--navy); }
+.login p { color:var(--muted); margin:0 0 8px; }
+.login input {
+  width:100%;
+  padding:13px 14px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  outline:none;
+}
+.login input:focus, .search-input:focus, select:focus, textarea:focus {
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(23,105,210,.10);
+  outline:none;
+}
+
+.btn {
+  border:0;
+  background:var(--navy);
+  color:white;
+  border-radius:8px;
+  padding:11px 17px;
+  font-weight:700;
+  transition:.2s;
+}
+.btn:hover { background:#1b3c60; }
+.btn-blue { background:var(--blue); }
+.btn-blue:hover { background:#1056b3; }
+.btn-light {
+  color:var(--navy);
+  background:var(--blue-light);
+}
+.btn-light:hover { background:#dceaff; }
+.btn:disabled { opacity:.6; cursor:not-allowed; }
+
+.status-message { color:var(--red); font-size:13px; min-height:18px; }
+
+.dashboard {
+  display:none;
+  max-width:1440px;
+  margin:auto;
+  padding:32px 28px 60px;
+}
+.dashboard.active { display:block; }
+
+.welcome-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:25px;
+}
+.welcome-row h1 {
+  color:var(--navy);
+  margin:0;
+  font-size:27px;
+}
+.welcome-row p { color:var(--muted); margin:5px 0 0; }
+.header-actions { display:flex; gap:10px; }
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:25px;
+}
+.stat-card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:20px;
+  box-shadow:var(--shadow);
+}
+.stat-label { color:var(--muted); font-size:13px; font-weight:600; }
+.stat-number {
+  font-size:30px;
+  font-weight:800;
+  color:var(--navy);
+  margin-top:8px;
+}
+.stat-note { color:var(--muted); font-size:12px; margin-top:3px; }
+
+.workspace {
+  display:grid;
+  grid-template-columns:380px minmax(0,1fr);
+  gap:20px;
+  align-items:stretch;
+}
+.panel {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.panel-header {
+  padding:19px 20px;
+  border-bottom:1px solid var(--border);
+}
+.panel-header h2 { font-size:17px; color:var(--navy); margin:0; }
+.panel-header p { font-size:12px; color:var(--muted); margin:5px 0 0; }
+
+.filters {
+  display:grid;
+  gap:10px;
+  padding:15px;
+  border-bottom:1px solid var(--border);
+}
+.search-input, .filters select {
+  width:100%;
+  padding:11px 12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:white;
+  color:var(--text);
+}
+.case-list {
+  max-height:650px;
+  overflow-y:auto;
+}
+.case {
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:16px;
+  background:white;
+  color:var(--text);
+  border:0;
+  border-bottom:1px solid var(--border);
+  transition:.2s;
+}
+.case:hover { background:#f7faff; }
+.case.selected { background:var(--blue-light); border-left:4px solid var(--blue); }
+.case-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.case strong { font-size:13px; color:var(--navy); }
+.case-subject {
+  display:block;
+  margin-top:7px;
+  font-size:13px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+.case-customer {
+  display:block;
+  margin-top:5px;
+  font-size:12px;
+  color:var(--text);
+}
+.badge {
+  display:inline-block;
+  border-radius:30px;
+  padding:4px 8px;
+  font-size:10px;
+  font-weight:800;
+  white-space:nowrap;
+  background:#eef1f5;
+  color:#526174;
+}
+.badge.open { background:#fff4df; color:#9b6511; }
+.badge.progress { background:#e8f1ff; color:#225db1; }
+.badge.waiting { background:#f4eaff; color:#7745a3; }
+.badge.resolved { background:#e5f7ed; color:#167747; }
+.badge.closed { background:#edf0f3; color:#596575; }
+
+.detail-panel { min-height:520px; }
+.detail-content { padding:24px; }
+.empty-state {
+  min-height:420px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+}
+.empty-icon {
+  width:58px;
+  height:58px;
+  border-radius:16px;
+  display:grid;
+  place-items:center;
+  background:var(--blue-light);
+  color:var(--blue);
+  font-size:26px;
+  margin-bottom:15px;
+}
+.empty-state h3 { color:var(--navy); margin:0 0 7px; }
+.case-heading {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  align-items:flex-start;
+  flex-wrap:wrap;
+}
+.case-heading h2 { color:var(--navy); margin:0; font-size:21px; }
+.case-meta {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:20px 0;
+}
+.meta-card {
+  background:#f7f9fc;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:13px;
+  min-width:0;
+}
+.meta-card small {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin-bottom:5px;
+}
+.meta-card strong {
+  display:block;
+  color:var(--navy);
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.section-title {
+  font-size:15px;
+  color:var(--navy);
+  margin:22px 0 12px;
+}
+.thread {
+  display:grid;
+  gap:12px;
+  max-height:330px;
+  overflow:auto;
+  padding:4px 2px 12px;
+}
+.reply {
+  max-width:85%;
+  padding:13px 15px;
+  border-radius:12px;
+  background:#f0f3f7;
+  font-size:13px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.reply.admin {
+  justify-self:end;
+  background:#e7f2ff;
+}
+.reply small {
+  display:block;
+  margin-top:7px;
+  color:var(--muted);
+  font-size:11px;
+}
+.no-replies { color:var(--muted); font-size:13px; }
+.manage-box {
+  background:#f8fafc;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+  margin-top:15px;
+}
+.manage-box label {
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  color:var(--navy);
+  margin-bottom:7px;
+}
+.manage-box select, .manage-box textarea {
+  width:100%;
+  border:1px solid var(--border);
+  background:white;
+  padding:11px 12px;
+  border-radius:8px;
+}
+.manage-box textarea {
+  min-height:100px;
+  resize:vertical;
+  margin-top:12px;
+}
+.manage-actions {
+  display:flex;
+  justify-content:flex-end;
+  margin-top:10px;
+}
+.detail-error { color:var(--red); font-size:13px; margin-top:10px; }
+.loading { padding:25px; color:var(--muted); text-align:center; }
+.hidden { display:none !important; }
+
+@media(max-width:1000px) {
+  .workspace { grid-template-columns:320px minmax(0,1fr); }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:720px) {
+  .topbar { padding:0 16px; }
+  .dashboard { padding:23px 14px 40px; }
+  .welcome-row { align-items:flex-start; flex-direction:column; }
+  .workspace { grid-template-columns:1fr; }
+  .case-list { max-height:350px; }
+  .detail-panel { min-height:400px; }
+  .case-meta { grid-template-columns:1fr; }
+}
+@media(max-width:420px) {
+  .stats { grid-template-columns:1fr 1fr; gap:9px; }
+  .stat-card { padding:14px; }
+  .stat-number { font-size:24px; }
+  .console-label { font-size:12px; }
+  .brand img { height:40px; max-width:145px; }
+  .header-actions { width:100%; }
+  .header-actions button { flex:1; }
+}
+</style>
 </head>
+
 <body>
-  <header>
-    <a href="index.html"><img src="Trust Factor Immigration Services Logo.png" alt="TFIS"></a>
-    <strong>Admin Support Console</strong>
-  </header>
-  <main>
-    <form class="login" id="loginForm">
-      <h1>Admin Sign In</h1>
-      <input id="adminEmail" type="email" placeholder="Admin email" required>
-      <input id="adminPassword" type="password" placeholder="Password" required>
-      <button type="submit">Sign In</button>
-      <p class="status" id="loginStatus"></p>
-    </form>
-    <section class="dashboard" id="dashboard">
-      <div class="dashboard-head"><h1>Service Requests</h1><button id="logoutButton" type="button">Sign Out</button></div>
-      <div class="grid">
-        <div class="list" id="caseList"></div>
-        <div class="detail" id="caseDetail"><p>Select a service request.</p></div>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <img src="Trust Factor Immigration Services Logo.png" alt="Trust Factor Immigration Services">
+  </a>
+  <div class="topbar-right">
+    <span class="console-label">Admin Support Console</span>
+  </div>
+</header>
+
+<form class="login" id="loginForm">
+  <h1>Welcome Back</h1>
+  <p>Sign in to manage TFIS customer service requests.</p>
+  <input id="adminEmail" type="email" placeholder="Admin email" autocomplete="username" required>
+  <input id="adminPassword" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="btn btn-blue" id="loginButton" type="submit">Sign In to Dashboard</button>
+  <div class="status-message" id="loginStatus" role="alert"></div>
+</form>
+
+<main class="dashboard" id="dashboard">
+
+  <section class="welcome-row">
+    <div>
+      <h1>Service Dashboard</h1>
+      <p>Manage customer requests and support conversations.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-light" id="refreshButton" type="button">↻ Refresh</button>
+      <button class="btn" id="logoutButton" type="button">Sign Out</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total Requests</div>
+      <div class="stat-number" id="totalCount">0</div>
+      <div class="stat-note">All customer requests</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Open Requests</div>
+      <div class="stat-number" id="openCount">0</div>
+      <div class="stat-note">Awaiting action</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">In Progress</div>
+      <div class="stat-number" id="progressCount">0</div>
+      <div class="stat-note">Currently being handled</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Resolved</div>
+      <div class="stat-number" id="resolvedCount">0</div>
+      <div class="stat-note">Completed requests</div>
+    </div>
+  </section>
+
+  <section class="workspace">
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Customer Requests</h2>
+        <p id="caseCountLabel">Loading requests...</p>
       </div>
-    </section>
-  </main>
-  <script>
-    const API = "https://tfis-inquiry-api.trustfactorimmigrationservices.workers.dev";
-    let token = localStorage.getItem("tfis_admin_token") || "";
-    function headers() { return { "Content-Type":"application/json", "Authorization":"Bearer " + token }; }
-    async function api(path, options={}) {
-      const response = await fetch(API + path, options);
-      const result = await response.json();
-      if (!response.ok || result.success === false) throw new Error(result.error || "Request failed.");
-      return result;
+
+      <div class="filters">
+        <input class="search-input" id="searchInput" type="search"
+          placeholder="Search reference, customer or subject...">
+
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="All">All statuses</option>
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Waiting on Customer">Waiting on Customer</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Closed">Closed</option>
+        </select>
+      </div>
+
+      <div class="case-list" id="caseList">
+        <div class="loading">Loading customer requests...</div>
+      </div>
+    </div>
+
+    <div class="panel detail-panel">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">✉</div>
+        <h3>Select a service request</h3>
+        <p>Choose a customer request from the list to view its details and respond.</p>
+      </div>
+
+      <div class="detail-content hidden" id="caseDetail">
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<script>
+const API = "https://tfis-inquiry-api.trustfactorimmigrationservices.workers.dev";
+const TOKEN_KEY = "tfis_admin_token";
+
+let token = localStorage.getItem(TOKEN_KEY) || "";
+let allCases = [];
+let selectedCaseId = null;
+
+const $ = id => document.getElementById(id);
+
+function authHeaders() {
+  return {
+    "Content-Type":"application/json",
+    "Authorization":"Bearer " + token
+  };
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(API + path, options);
+
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("The server returned an invalid response.");
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    token = "";
+    localStorage.removeItem(TOKEN_KEY);
+    showLogin();
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+
+  if (!response.ok || result.success === false) {
+    throw new Error(result.error || "Request failed.");
+  }
+
+  return result;
+}
+
+function escapeHtml(value) {
+  const div = document.createElement("div");
+  div.textContent = value == null ? "" : String(value);
+  return div.innerHTML;
+}
+
+function statusClass(status) {
+  const value = String(status || "").toLowerCase();
+
+  if (value === "open") return "open";
+  if (value === "in progress") return "progress";
+  if (value === "waiting on customer") return "waiting";
+  if (value === "resolved") return "resolved";
+  if (value === "closed") return "closed";
+
+  return "";
+}
+
+function showLogin() {
+  $("dashboard").classList.remove("active");
+  $("loginForm").style.display = "grid";
+}
+
+function showDashboard() {
+  $("loginForm").style.display = "none";
+  $("dashboard").classList.add("active");
+  loadCases();
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("loginButton");
+  button.disabled = true;
+  button.textContent = "Signing in...";
+  $("loginStatus").textContent = "";
+
+  try {
+    const result = await api("/admin/login", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        email:$("adminEmail").value.trim(),
+        password:$("adminPassword").value
+      })
+    });
+
+    token = result.token;
+    localStorage.setItem(TOKEN_KEY, token);
+    $("loginForm").reset();
+    showDashboard();
+
+  } catch (error) {
+    $("loginStatus").textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign In to Dashboard";
+  }
+});
+
+$("logoutButton").addEventListener("click", async () => {
+  try {
+    await api("/portal/logout", {
+      method:"POST",
+      headers:authHeaders()
+    });
+  } catch (_) {}
+
+  token = "";
+  localStorage.removeItem(TOKEN_KEY);
+  allCases = [];
+  selectedCaseId = null;
+  showLogin();
+});
+
+$("refreshButton").addEventListener("click", loadCases);
+$("searchInput").addEventListener("input", renderCases);
+$("statusFilter").addEventListener("change", renderCases);
+
+async function loadCases() {
+  $("refreshButton").disabled = true;
+  $("refreshButton").textContent = "Refreshing...";
+
+  try {
+    const result = await api("/admin/cases", {
+      headers:authHeaders()
+    });
+
+    allCases = Array.isArray(result.cases) ? result.cases : [];
+    updateStats();
+    renderCases();
+
+    if (selectedCaseId) {
+      const stillExists = allCases.some(item => String(item.id) === String(selectedCaseId));
+      if (stillExists) {
+        await openCase(selectedCaseId);
+      } else {
+        selectedCaseId = null;
+        showEmptyState();
+      }
     }
-    loginForm.onsubmit = async event => {
-      event.preventDefault();
-      try {
-        const result = await api("/admin/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email:adminEmail.value.trim(),password:adminPassword.value}) });
-        token = result.token; localStorage.setItem("tfis_admin_token", token); showDashboard();
-      } catch (error) { loginStatus.textContent = error.message; }
-    };
-    logoutButton.onclick = async () => {
-      try { await api("/portal/logout", { method:"POST", headers:headers() }); } catch (_) {}
-      token = ""; localStorage.removeItem("tfis_admin_token"); location.reload();
-    };
-    async function showDashboard() {
-      loginForm.style.display = "none";
-      dashboard.classList.add("active");
-      loadCases();
-    }
-    async function loadCases() {
-      try {
-        const result = await api("/admin/cases", { headers:headers() });
-        const list = caseList;
-        list.innerHTML = "";
-        if (!result.cases.length) { list.innerHTML = "<p style='padding:14px'>No service requests yet.</p>"; return; }
-        result.cases.forEach(item => {
-          const button = document.createElement("button");
-          button.className = "case";
-          button.innerHTML = "<strong>" + escapeHtml(item.reference) + " - " + escapeHtml(item.status) + "</strong><span>" + escapeHtml(item.customer_name) + " - " + escapeHtml(item.subject) + "</span>";
-          button.onclick = () => openCase(item.id);
-          list.appendChild(button);
-        });
-      } catch (error) { alert(error.message); }
-    }
-    async function openCase(id) {
-      const result = await api("/admin/cases/" + id, { headers:headers() });
-      const detail = caseDetail;
-      detail.innerHTML = "<h2>" + escapeHtml(result.case.reference) + "</h2><p><strong>" + escapeHtml(result.case.customer_name) + "</strong><br>" + escapeHtml(result.case.customer_email) + "<br>" + escapeHtml(result.case.subject) + "</p><div class='reply-tools'><select id='statusSelect'><option>Open</option><option>In Progress</option><option>Waiting on Customer</option><option>Resolved</option><option>Closed</option></select><div class='thread' id='thread'></div><div class='reply-row'><textarea id='adminReply' maxlength='5000' placeholder='Write a response...'></textarea><button id='sendReply' type='button'>Send</button></div></div>";
-      statusSelect.value = result.case.status;
-      statusSelect.onchange = async () => {
-        await api("/admin/cases/" + id + "/status", { method:"POST", headers:headers(), body:JSON.stringify({status:statusSelect.value}) });
-        loadCases();
-      };
-      const thread = document.getElementById("thread");
+
+  } catch (error) {
+    $("caseList").innerHTML =
+      '<div class="loading">' + escapeHtml(error.message) + '</div>';
+  } finally {
+    $("refreshButton").disabled = false;
+    $("refreshButton").textContent = "↻ Refresh";
+  }
+}
+
+function updateStats() {
+  $("totalCount").textContent = allCases.length;
+
+  $("openCount").textContent =
+    allCases.filter(item => item.status === "Open").length;
+
+  $("progressCount").textContent =
+    allCases.filter(item => item.status === "In Progress").length;
+
+  $("resolvedCount").textContent =
+    allCases.filter(item => item.status === "Resolved").length;
+}
+
+function renderCases() {
+  const search = $("searchInput").value.trim().toLowerCase();
+  const status = $("statusFilter").value;
+
+  const filtered = allCases.filter(item => {
+    const searchable = [
+      item.reference,
+      item.customer_name,
+      item.customer_email,
+      item.subject
+    ].join(" ").toLowerCase();
+
+    const matchesSearch = searchable.includes(search);
+    const matchesStatus = status === "All" || item.status === status;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  $("caseCountLabel").textContent =
+    filtered.length + " of " + allCases.length + " requests";
+
+  const list = $("caseList");
+  list.innerHTML = "";
+
+  if (!filtered.length) {
+    list.innerHTML =
+      '<div class="loading">No matching service requests found.</div>';
+    return;
+  }
+
+  filtered.forEach(item => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "case" +
+      (String(item.id) === String(selectedCaseId) ? " selected" : "");
+
+    button.innerHTML = `
+      <div class="case-top">
+        <strong>${escapeHtml(item.reference)}</strong>
+        <span class="badge ${statusClass(item.status)}">${escapeHtml(item.status)}</span>
+      </div>
+      <span class="case-customer">${escapeHtml(item.customer_name)}</span>
+      <span class="case-subject">${escapeHtml(item.subject)}</span>
+    `;
+
+    button.addEventListener("click", () => openCase(item.id));
+    list.appendChild(button);
+  });
+}
+
+function showEmptyState() {
+  $("caseDetail").classList.add("hidden");
+  $("emptyState").classList.remove("hidden");
+}
+
+async function openCase(id) {
+  selectedCaseId = id;
+  renderCases();
+
+  $("emptyState").classList.add("hidden");
+  $("caseDetail").classList.remove("hidden");
+  $("caseDetail").innerHTML = '<div class="loading">Loading request details...</div>';
+
+  try {
+    const result = await api("/admin/cases/" + encodeURIComponent(id), {
+      headers:authHeaders()
+    });
+
+    const item = result.case;
+
+    $("caseDetail").innerHTML = `
+      <div class="case-heading">
+        <div>
+          <h2>${escapeHtml(item.reference)}</h2>
+          <p style="color:var(--muted);font-size:13px;margin:7px 0 0">
+            Customer service request
+          </p>
+        </div>
+        <span class="badge ${statusClass(item.status)}">${escapeHtml(item.status)}</span>
+      </div>
+
+      <div class="case-meta">
+        <div class="meta-card">
+          <small>Customer Name</small>
+          <strong>${escapeHtml(item.customer_name)}</strong>
+        </div>
+        <div class="meta-card">
+          <small>Customer Email</small>
+          <strong>${escapeHtml(item.customer_email)}</strong>
+        </div>
+        <div class="meta-card">
+          <small>Request Reference</small>
+          <strong>${escapeHtml(item.reference)}</strong>
+        </div>
+        <div class="meta-card">
+          <small>Subject</small>
+          <strong>${escapeHtml(item.subject)}</strong>
+        </div>
+      </div>
+
+      <h3 class="section-title">Conversation History</h3>
+      <div class="thread" id="thread"></div>
+
+      <div class="manage-box">
+        <label for="statusSelect">Update Request Status</label>
+        <select id="statusSelect">
+          <option>Open</option>
+          <option>In Progress</option>
+          <option>Waiting on Customer</option>
+          <option>Resolved</option>
+          <option>Closed</option>
+        </select>
+
+        <div class="manage-actions">
+          <button class="btn btn-blue" id="saveStatusButton" type="button">
+            Update Status
+          </button>
+        </div>
+
+        <label for="adminReply" style="margin-top:18px">
+          Reply to Customer
+        </label>
+        <textarea id="adminReply" maxlength="5000"
+          placeholder="Write your response to the customer..."></textarea>
+
+        <div class="manage-actions">
+          <button class="btn btn-blue" id="sendReplyButton" type="button">
+            Send Reply
+          </button>
+        </div>
+
+        <div class="detail-error" id="detailError" role="alert"></div>
+      </div>
+    `;
+
+    $("statusSelect").value = item.status;
+
+    const thread = $("thread");
+
+    if (!Array.isArray(result.replies) || !result.replies.length) {
+      thread.innerHTML = '<p class="no-replies">No replies yet.</p>';
+    } else {
       result.replies.forEach(reply => {
         const div = document.createElement("div");
-        div.className = "reply " + (reply.author_role === "admin" ? "admin" : "");
-        div.innerHTML = "<div>" + escapeHtml(reply.message) + "</div><small>" + escapeHtml(reply.author_name) + "</small>";
+        div.className = "reply" +
+          (reply.author_role === "admin" ? " admin" : "");
+
+        const message = document.createElement("div");
+        message.textContent = reply.message || "";
+
+        const author = document.createElement("small");
+        author.textContent = reply.author_name || "User";
+
+        div.appendChild(message);
+        div.appendChild(author);
         thread.appendChild(div);
       });
-      thread.scrollTop = thread.scrollHeight;
-      sendReply.onclick = async () => {
-        const message = adminReply.value.trim();
-        if (!message) return;
-        await api("/admin/cases/" + id + "/reply", { method:"POST", headers:headers(), body:JSON.stringify({message}) });
-        adminReply.value = ""; openCase(id); loadCases();
-      };
     }
-    function escapeHtml(value) {
-      const div = document.createElement("div");
-      div.textContent = value == null ? "" : String(value);
-      return div.innerHTML;
+
+    thread.scrollTop = thread.scrollHeight;
+
+    $("saveStatusButton").addEventListener("click", () => updateCaseStatus(id));
+    $("sendReplyButton").addEventListener("click", () => sendCustomerReply(id));
+
+  } catch (error) {
+    $("caseDetail").innerHTML =
+      '<div class="detail-error">' + escapeHtml(error.message) + '</div>';
+  }
+}
+
+async function updateCaseStatus(id) {
+  const button = $("saveStatusButton");
+  const errorBox = $("detailError");
+  const newStatus = $("statusSelect").value;
+
+  button.disabled = true;
+  button.textContent = "Updating...";
+  errorBox.textContent = "";
+
+  try {
+    await api("/admin/cases/" + encodeURIComponent(id) + "/status", {
+      method:"POST",
+      headers:authHeaders(),
+      body:JSON.stringify({status:newStatus})
+    });
+
+    await loadCases();
+
+  } catch (error) {
+    errorBox.textContent = error.message;
+  } finally {
+    if (document.contains(button)) {
+      button.disabled = false;
+      button.textContent = "Update Status";
     }
-    if (token) showDashboard();
-  </script>
+  }
+}
+
+async function sendCustomerReply(id) {
+  const button = $("sendReplyButton");
+  const errorBox = $("detailError");
+  const message = $("adminReply").value.trim();
+
+  if (!message) {
+    errorBox.textContent = "Please enter a message before sending.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Sending...";
+  errorBox.textContent = "";
+
+  try {
+    await api("/admin/cases/" + encodeURIComponent(id) + "/reply", {
+      method:"POST",
+      headers:authHeaders(),
+      body:JSON.stringify({message})
+    });
+
+    await loadCases();
+
+  } catch (error) {
+    errorBox.textContent = error.message;
+  } finally {
+    if (document.contains(button)) {
+      button.disabled = false;
+      button.textContent = "Send Reply";
+    }
+  }
+}
+
+// Restore an existing admin session.
+if (token) {
+  showDashboard();
+} else {
+  showLogin();
+}
+</script>
+
 </body>
 </html>
