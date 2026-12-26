@@ -338,8 +338,19 @@
       .hero-content { padding:85px 0; }
       .trust-strip-inner { grid-template-columns:1fr; gap:13px; padding:20px 0; }
       .trust-item { justify-content:flex-start; text-align:left; }
-      .about-grid,.visa-grid,.contact-grid { grid-template-columns:1fr; gap:30px; }
-      .about-image { aspect-ratio:1.35/1; }
+      .about-grid,
+.visa-grid,
+.contact-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
+}
+
+.about-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
       .service-grid { grid-template-columns:repeat(2,1fr); }
       .service-card p { min-height:0; }
       .visa-grid { gap:30px; }
