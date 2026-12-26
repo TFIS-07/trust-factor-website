@@ -414,6 +414,10 @@
       }
 
 function switchAuthTab(tab) {
+  document.querySelector(".tabs").classList.toggle(
+  "hidden",
+  tab === "forgot" || tab === "reset"
+);
   const forms = {
     login: loginForm,
     signup: signupForm,
