@@ -211,7 +211,39 @@
           <input id="loginPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="Enter your password" required>
           <button class="btn" type="submit">Sign in <span aria-hidden="true">→</span></button>
           <p class="status" id="loginStatus" role="alert"></p>
+          <button type="button" id="forgotPasswordLink"
+  class="back-link" style="border:0;background:none;text-align:left">
+  Forgot your password?
+</button>
         </form>
+        <form class="auth-form" id="forgotPasswordForm">
+  <h2 class="auth-title">Reset your password</h2>
+  <p class="auth-copy">
+    Enter your registered email address. We'll send you a password-reset link.
+  </p>
+  <label for="forgotEmail">Email address</label>
+  <input id="forgotEmail" type="email" maxlength="254"
+    placeholder="you@example.com" required>
+  <button class="btn" type="submit">Send Reset Link</button>
+  <button type="button" id="backToLogin"
+    class="back-link" style="border:0;background:none">
+    Back to sign in
+  </button>
+  <p class="status" id="forgotStatus" role="alert"></p>
+</form>
+
+<form class="auth-form" id="resetPasswordForm">
+  <h2 class="auth-title">Create a new password</h2>
+  <p class="auth-copy">Enter your new password below.</p>
+  <label for="newPassword">New password</label>
+  <input id="newPassword" type="password" minlength="8"
+    maxlength="128" autocomplete="new-password" required>
+  <label for="confirmPassword">Confirm new password</label>
+  <input id="confirmPassword" type="password" minlength="8"
+    maxlength="128" autocomplete="new-password" required>
+  <button class="btn" type="submit">Update Password</button>
+  <p class="status" id="resetStatus" role="alert"></p>
+</form>
         <form class="auth-form" id="signupForm">
           <label for="signupName">Full name</label>
           <input id="signupName" type="text" autocomplete="name" minlength="2" maxlength="100" placeholder="Your full name" required>
@@ -381,17 +413,121 @@
         }
       }
 
-      function switchAuthTab(tab) {
-        const loginActive = tab === "login";
-        $("loginTab").classList.toggle("active", loginActive);
-        $("signupTab").classList.toggle("active", !loginActive);
-        $("loginTab").setAttribute("aria-selected", String(loginActive));
-        $("signupTab").setAttribute("aria-selected", String(!loginActive));
-        loginForm.classList.toggle("active", loginActive);
-        signupForm.classList.toggle("active", !loginActive);
-        showStatus("loginStatus");
-        showStatus("signupStatus");
-      }
+function switchAuthTab(tab) {
+  const forms = {
+    login: loginForm,
+    signup: signupForm,
+    forgot: $("forgotPasswordForm"),
+    reset: $("resetPasswordForm")
+  };
+
+  Object.entries(forms).forEach(([name, form]) => {
+    form.classList.toggle("active", name === tab);
+  });
+
+  $("loginTab").classList.toggle("active", tab === "login");
+  $("signupTab").classList.toggle("active", tab === "signup");
+
+  $("loginTab").setAttribute("aria-selected", String(tab === "login"));
+  $("signupTab").setAttribute("aria-selected", String(tab === "signup"));
+
+  showStatus("loginStatus");
+  showStatus("signupStatus");
+  showStatus("forgotStatus");
+  showStatus("resetStatus");
+}
+      // Show the forgot-password form.
+$("forgotPasswordLink").addEventListener("click", () => {
+  switchAuthTab("forgot");
+});
+
+// Return to sign in.
+$("backToLogin").addEventListener("click", () => {
+  switchAuthTab("login");
+});
+
+// Request a password-reset email.
+$("forgotPasswordForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const button = $("forgotPasswordForm").querySelector("button[type='submit']");
+  showStatus("forgotStatus");
+
+  setButtonLoading(button, true, "Sending...");
+
+  try {
+    const result = await api("/portal/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: $("forgotEmail").value.trim()
+      })
+    });
+
+    showStatus(
+      "forgotStatus",
+      result.message || "If your account exists, password-reset instructions have been sent."
+    );
+  } catch (error) {
+    showStatus("forgotStatus", error.message);
+  } finally {
+    setButtonLoading(button, false);
+  }
+});
+
+// Read the reset token from the email link.
+const resetToken = new URLSearchParams(window.location.search).get("token");
+
+if (resetToken) {
+  switchAuthTab("reset");
+}
+
+// Save the new password.
+$("resetPasswordForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const password = $("newPassword").value;
+  const confirmation = $("confirmPassword").value;
+
+  if (password !== confirmation) {
+    showStatus("resetStatus", "The passwords do not match.");
+    return;
+  }
+
+  const button = $("resetPasswordForm").querySelector("button[type='submit']");
+  showStatus("resetStatus");
+
+  setButtonLoading(button, true, "Updating...");
+
+  try {
+    const result = await api("/portal/reset-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token: resetToken,
+        password: password
+      })
+    });
+
+    $("resetPasswordForm").reset();
+
+    showStatus(
+      "resetStatus",
+      result.message || "Your password has been updated. You can now sign in."
+    );
+
+    window.history.replaceState({}, "", window.location.pathname);
+
+    setTimeout(() => {
+      switchAuthTab("login");
+    }, 2000);
+
+  } catch (error) {
+    showStatus("resetStatus", error.message);
+  } finally {
+    setButtonLoading(button, false);
+  }
+});
 
       $("loginTab").addEventListener("click", () => switchAuthTab("login"));
       $("signupTab").addEventListener("click", () => switchAuthTab("signup"));
@@ -606,7 +742,14 @@
         }
       }
 
-      restoreSession();
+      if (resetToken) {
+  token = "";
+  localStorage.removeItem(TOKEN_KEY);
+  showAuth();
+  switchAuthTab("reset");
+} else {
+  restoreSession();
+}
     })();
   </script>
 </body>
