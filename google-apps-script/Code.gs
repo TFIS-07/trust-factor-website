@@ -18,9 +18,16 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents);
 
     // Password-reset email request
-    if (data && data.action === "sendPasswordReset") {
-      return handlePasswordResetEmail(data);
-    }
+if (data && data.action === "sendPasswordReset") {
+  return handlePasswordResetEmail(data);
+}
+
+// Admin notification email request
+if (data && data.action === "sendAdminNotification") {
+  return handleAdminNotification(data);
+}
+
+
 
     // Existing website inquiry handling
     const inquiry = data;
@@ -128,39 +135,14 @@ function handlePasswordResetEmail(data) {
     });
   }
 
-let validResetUrl = false;
-
-try {
-  const parsed = new URL(resetUrl);
-
-  validResetUrl =
-    parsed.protocol === "https:" &&
-    parsed.hostname === "trustfactorimmigrationservices.com" &&
-    parsed.pathname === "/customer" &&
-    parsed.searchParams.has("token") &&
-    parsed.searchParams.get("token").length > 0;
-} catch (error) {
-  validResetUrl = false;
-}
-console.log("Reset URL check:", {
-  isString: typeof resetUrl === "string",
-  length: resetUrl.length,
-  prefixOK: resetUrl.startsWith("https://trustfactorimmigrationservices.com/customer?"),
-  tokenOK: /(?:^|[?&])token=[a-f0-9]{64}(?:&|$)/.test(resetUrl),
-  hasWhitespace: /\s/.test(resetUrl)
-});
+const validResetUrl =
+  typeof resetUrl === "string" &&
+  /^https:\/\/trustfactorimmigrationservices\.com\/customer\?token=[a-f0-9]{64}$/.test(resetUrl);
 
 if (!validResetUrl) {
   return jsonResponse({
     success: false,
-    error: "Invalid reset link.",
-    debug: {
-      isString: typeof resetUrl === "string",
-      length: resetUrl.length,
-      prefixOK: resetUrl.startsWith("https://trustfactorimmigrationservices.com/customer?"),
-      tokenOK: /(?:^|[?&])token=[a-f0-9]{64}(?:&|$)/.test(resetUrl),
-      hasWhitespace: /\s/.test(resetUrl)
-    }
+    error: "Invalid reset link."
   });
 }
 
@@ -255,5 +237,97 @@ function validateInquiry(inquiry) {
 function jsonResponse(data) {
   return ContentService.createTextOutput(JSON.stringify(data))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+function handleAdminNotification(data) {
+  const properties = PropertiesService.getScriptProperties();
+  const configuredSecret = properties.getProperty("TFIS_RESET_SECRET");
+  const recipient = properties.getProperty("TFIS_INQUIRY_RECIPIENT");
+
+  if (
+    !configuredSecret ||
+    typeof data.secret !== "string" ||
+    data.secret !== configuredSecret
+  ) {
+    return jsonResponse({ success: false, error: "Unauthorized request." });
+  }
+
+  if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+    return jsonResponse({
+      success: false,
+      error: "Admin notification email is not configured."
+    });
+  }
+
+  const event = data.event;
+
+  if (event !== "new_case" && event !== "customer_reply") {
+    return jsonResponse({ success: false, error: "Invalid notification event." });
+  }
+
+  function clean(value, maxLength) {
+    return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+  }
+
+  const reference = clean(data.reference, 50);
+  const customerName = clean(data.customerName, 100);
+  const customerEmail = clean(data.customerEmail, 254);
+  const subject = clean(data.subject, 200);
+  const message = clean(data.message, 5000);
+
+  if (
+    !reference ||
+    !customerName ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) ||
+    !subject ||
+    !message
+  ) {
+    return jsonResponse({
+      success: false,
+      error: "Incomplete notification details."
+    });
+  }
+
+  const submittedAt = Utilities.formatDate(
+    new Date(),
+    Session.getScriptTimeZone(),
+    "yyyy-MM-dd HH:mm:ss z"
+  );
+
+  const isNewCase = event === "new_case";
+
+  const emailSubject = isNewCase
+    ? "New TFIS Service Request - " + reference
+    : "New Customer Reply - " + reference;
+
+  const emailBody = [
+    isNewCase
+      ? "A new customer service request has been submitted."
+      : "A customer has sent a new reply.",
+    "",
+    "Request Reference: " + reference,
+    "Customer Name: " + customerName,
+    "Customer Email: " + customerEmail,
+    "Subject: " + subject,
+    "",
+    isNewCase ? "Customer Request:" : "Customer Reply:",
+    message,
+    "",
+    "Notification Date: " + submittedAt,
+    "",
+    "Please sign in to the TFIS Admin Support Console to review this request.",
+    "",
+    "Trust Factor Immigration Services"
+  ].join("\n");
+
+  MailApp.sendEmail({
+    to: recipient,
+    subject: emailSubject,
+    body: emailBody,
+    name: "TFIS Admin Notifications"
+  });
+
+  return jsonResponse({ success: true });
 }
 
