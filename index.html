@@ -129,21 +129,70 @@
     .trust-item { display:flex; align-items:center; justify-content:center; gap:12px; color:var(--navy); font-size:.87rem; font-weight:800; text-align:center; }
     .trust-item span { color:#a17b3d; font-size:1.35rem; }
 
-    /* About */
-    .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:65px; align-items:center; }
-    .about-image-wrap { position:relative; }
-    .about-image {
-      width:100%; aspect-ratio:1.12/1; object-fit:cover; border-radius:22px;
-      background:#e9e3d7; box-shadow:var(--shadow);
-    }
-    .about-image-wrap::after {
-      content:""; position:absolute; width:44%; height:42%; right:-15px; bottom:-15px;
-      border:3px solid var(--gold); border-radius:20px; z-index:-1;
-    }
-    .about-copy .eyebrow { margin-bottom:12px; }
-    .about-copy h2 { color:var(--navy); font:700 clamp(2rem,3.5vw,2.8rem)/1.2 "Playfair Display",serif; margin-bottom:20px; }
-    .about-copy p { color:var(--muted); margin-bottom:15px; font-size:.96rem; }
-    .about-copy .btn { margin-top:10px; }
+   
+/* About */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 65px;
+  align-items: center;
+}
+
+.about-image-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+
+.about-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 22px;
+  background: #e9e3d7;
+  box-shadow: var(--shadow);
+}
+
+.about-image-wrap::after {
+  content: "";
+  position: absolute;
+  width: 44%;
+  height: 42%;
+  right: -10px;
+  bottom: -10px;
+  border: 3px solid var(--gold);
+  border-radius: 20px;
+  z-index: -1;
+}
+
+.about-copy {
+  min-width: 0;
+}
+
+.about-copy .eyebrow {
+  margin-bottom: 12px;
+}
+
+.about-copy h2 {
+  color: var(--navy);
+  font: 700 clamp(2rem,3.5vw,2.8rem)/1.2 "Playfair Display",serif;
+  margin-bottom: 20px;
+}
+
+.about-copy p {
+  color: var(--muted);
+  margin-bottom: 15px;
+  font-size: .96rem;
+}
+
+.about-copy .btn {
+  margin-top: 10px;
+}
 
     /* Services */
     .service-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
